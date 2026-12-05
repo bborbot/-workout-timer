@@ -15,6 +15,8 @@
 <h1 id="title">Warm-up</h1>
 <a class="sub guide" href="warmup-guide.html">📖 How to do it</a>
 <div class="row"><span class="lbl">Work</span><button data-step="work" data-dir="-1">−</button><span class="val" id="work"></span><button data-step="work" data-dir="1">+</button></div>
+<div class="row"><span class="lbl">Parts</span><button data-step="parts" data-dir="-1">−</button><span class="val" id="nparts"></span><button data-step="parts" data-dir="1">+</button></div>
+<div id="parts"></div>
 <div class="row"><span class="lbl">Rest</span><button data-step="rest" data-dir="-1">−</button><span class="val" id="rest"></span><button data-step="rest" data-dir="1">+</button></div>
 <div class="row"><span class="lbl">Total</span><button data-step="total" data-dir="-1">−</button><span class="val" id="total"></span><button data-step="total" data-dir="1">+</button></div>
 <div id="rounds"></div>
@@ -29,6 +31,7 @@
 <label class="sub">+ My tracks for rest<input type="file" id="myrest" accept="audio/*" multiple hidden></label>
 <div class="note" id="myrestn"></div><button class="sub" id="clrrest" hidden>Remove my rest tracks</button>
 <p class="note">Before each change: beep-beep-beep (3-2-1), then a long tone: high — work, low — rest.
+Work can be split into parts (e.g. 10 + 10 + 10 s): a short click marks each new part, the music goes on.
 Built-in music: Kevin MacLeod, <a href="credits.html">track list</a>.</p>
 <audio id="player" preload="auto"></audio>
 </main><script src="app.js"></script></body></html>

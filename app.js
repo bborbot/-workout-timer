@@ -28,6 +28,9 @@ const store = {
 let lib = null;
 let session = null;   // текущий прогон для отметки: {id, d}
 let settings = Object.assign({}, PRESETS[TYPE], store.get("wt_" + TYPE, {}));
+// Работа делится на части (оператор 05.12.2026): parts — длины частей в секундах, Work = их сумма.
+if (!Array.isArray(settings.parts) || !settings.parts.length) settings.parts = [settings.work];
+const MAX_PARTS = 6;
 let schedule = [];         // [{kind:'lead'|'work'|'rest', t0, t1, round}]
 let audioUrl = null;
 
@@ -38,16 +41,32 @@ function fmt(sec) {
   return m + ":" + String(s).padStart(2, "0");
 }
 function renderSettings() {
+  settings.work = settings.parts.reduce((a, b) => a + b, 0);
+  const many = settings.parts.length > 1;
   $("work").textContent = fmt(settings.work);
+  document.querySelectorAll('[data-step="work"]').forEach((b) => { b.disabled = many; });
+  $("nparts").textContent = settings.parts.length;
+  $("parts").innerHTML = many ? settings.parts.map((v, i) =>
+    `<div class="row part"><span class="lbl">Part ${i + 1}</span><button data-part="${i}" data-dir="-1">−</button>` +
+    `<span class="val">${fmt(v)}</span><button data-part="${i}" data-dir="1">+</button></div>`).join("") : "";
   $("rest").textContent = fmt(settings.rest);
   $("total").textContent = settings.total + " min";
   const rounds = Math.floor(settings.total * 60 / (settings.work + settings.rest));
   $("rounds").textContent = "≈ " + rounds + " rounds";
-  store.set("wt_" + TYPE, { work: settings.work, rest: settings.rest, total: settings.total });
+  store.set("wt_" + TYPE, { work: settings.work, rest: settings.rest, total: settings.total, parts: settings.parts });
 }
 function step(key, dir) {
   if (key === "total") {
     settings.total = Math.min(60, Math.max(1, settings.total + dir));
+  } else if (key === "parts") {
+    const p = settings.parts;
+    if (dir > 0 && p.length < MAX_PARTS) p.push(p[p.length - 1]);   // новая часть — как последняя
+    if (dir < 0 && p.length > 1) p.pop();
+  } else if (key === "work") {
+    if (settings.parts.length > 1) return;                       // при частях Work = сумма
+    const v = settings.parts[0];
+    const st = v < 60 || (v === 60 && dir < 0) ? 5 : 15;
+    settings.parts[0] = Math.min(600, Math.max(5, v + dir * st));
   } else {
     const v = settings[key];
     const st = v < 60 || (v === 60 && dir < 0) ? 5 : 15;
@@ -59,6 +78,18 @@ function step(key, dir) {
 document.querySelectorAll("[data-step]").forEach((b) => {
   b.addEventListener("click", () => step(b.dataset.step, Number(b.dataset.dir)));
 });
+// Длина части: до 10 с — по 1 с, до минуты — по 5 с, дальше по 15 с; от 1 с до 10 мин.
+function stepPart(i, dir) {
+  const v = settings.parts[i];
+  const st = v < 10 || (v === 10 && dir < 0) ? 1 : v < 60 || (v === 60 && dir < 0) ? 5 : 15;
+  settings.parts[i] = Math.min(600, Math.max(1, v + dir * st));
+  invalidate();
+  renderSettings();
+}
+$("parts").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-part]");
+  if (b) stepPart(Number(b.dataset.part), Number(b.dataset.dir));
+});
 
 // ---------- расписание ----------
 function buildSchedule() {
@@ -68,7 +99,10 @@ function buildSchedule() {
   while (t < end - 0.5) {
     round++;
     const w1 = Math.min(end, t + settings.work);
-    s.push({ kind: "work", t0: t, t1: w1, round });
+    const cuts = [];
+    let c = t;
+    for (const p of settings.parts.slice(0, -1)) { c += p; if (c < w1 - 0.5) cuts.push(c); }
+    s.push({ kind: "work", t0: t, t1: w1, round, cuts, nparts: settings.parts.length });
     t = w1;
     if (t >= end - 0.5) break;
     const r1 = Math.min(end, t + settings.rest);
@@ -131,6 +165,12 @@ function tone(out, at, dur, freq, amp) {
     out[i0 + i] += amp * env * Math.sin(2 * Math.PI * freq * i / SR);
   }
 }
+// Смена части внутри работы: короткий двойной щелчок, не похожий на пики 3-2-1.
+function click(out, at) {
+  duck(out, at - 0.03, 0.25);
+  tone(out, at, 0.04, 2600, 0.7);
+  tone(out, at + 0.09, 0.04, 2600, 0.7);
+}
 function duck(out, at, dur) {
   const i0 = Math.max(0, Math.round(at * SR)), i1 = Math.min(out.length, Math.round((at + dur) * SR));
   for (let i = i0; i < i1; i++) out[i] *= MUSIC_UNDER_BEEP;
@@ -151,10 +191,12 @@ async function render(progress) {
     for (let i = 0; i < Math.min(fadeN, len); i++) { chunk[i] *= i / fadeN; chunk[len - 1 - i] *= i / fadeN; }
     const segStart = seg.t0;
     // отсчёт перед концом сегмента: 3-2-1, затем длинный сигнал на смене
+    const lastCut = seg.cuts && seg.cuts.length ? seg.cuts[seg.cuts.length - 1] - segStart : 0;
     for (const b of [3, 2, 1]) {
       const at = seg.t1 - b - segStart;
-      if (at > 0.2) { duck(chunk, at - 0.05, 0.3); tone(chunk, at, 0.15, 1000, 0.55); }
+      if (at > 0.2 && at > lastCut + 0.3) { duck(chunk, at - 0.05, 0.3); tone(chunk, at, 0.15, 1000, 0.55); }
     }
+    for (const c of seg.cuts || []) click(chunk, c - segStart);
     for (let i = 0; i < len; i++) {
       const v = Math.max(-1, Math.min(1, chunk[i]));
       pcm[i0 + i] = v * 32767;
@@ -219,6 +261,7 @@ async function start() {
     }
     await player.play();
   } catch (e) {
+    if (e.name === "AbortError" && audioUrl) return;   // «Пауза» нажата раньше, чем звук успел пойти
     $("phase").textContent = "Error: " + e.message;
     invalidate();
   } finally {
@@ -258,8 +301,14 @@ function tick() {
     const t = player.currentTime;
     const seg = schedule.find((s) => t < s.t1) || schedule[schedule.length - 1];
     const label = { lead: "Get ready", work: "WORK", rest: "Rest" }[seg.kind];
-    $("phase").textContent = seg.round ? `${label} · round ${seg.round}` : label;
-    $("clock").textContent = fmt(seg.t1 - t);
+    let partEnd = seg.t1, part = "";
+    if (seg.kind === "work" && seg.nparts > 1) {
+      const k = seg.cuts.findIndex((c) => t < c);
+      partEnd = k < 0 ? seg.t1 : seg.cuts[k];
+      part = ` · part ${(k < 0 ? seg.cuts.length : k) + 1}/${seg.nparts}`;
+    }
+    $("phase").textContent = seg.round ? `${label}${part} · round ${seg.round}` : label;
+    $("clock").textContent = fmt(partEnd - t);
     document.body.className = player.ended ? "" : seg.kind;
     $("left").textContent = "left " + fmt(schedule[schedule.length - 1].t1 - t);
   }
