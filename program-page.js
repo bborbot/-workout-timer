@@ -7,6 +7,7 @@ const DEFAULT_START = "2026-12-20";
 let shift = 0;            // день относительно сегодня
 let wshift = null;        // неделя итога относительно текущей; null — по умолчанию
 let edit = false, editing = null;   // режим «изменить этот день» и пункт, открытый для правки
+let chk = null;                     // ответы утренней проверки до «Сохранить»
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const num = (x) => (window.LANG === "ru" ? String(x).replace(".", ",") : String(x));
@@ -22,9 +23,17 @@ function item(x, key, stt, isToday) {
     ex = '<ul class="exl">' + x.ex.map((id) => {
       const w = P.weightFor(id, x.pct), e = P.allEx()[id];
       if (!e) return "";
-      return `<li>${esc(L(e.n))} <small>(${esc(L(e.eq))})</small>${w ? ` — <b>${w.map(num).join(" / ")} ${L("kg")}</b>` : ""}</li>`;
+      let top = "";
+      if (x.pct.length > 1 && (stt !== "ahead" || isToday)) {   // неделя «Максимальная сила»: подход на тех. максимум чисто?
+        const t = (P.topsOf()[id] || []).find((z) => z.d === key), ok = t ? t.ok : null;
+        top = `<div class="toprow">${L("Technical max clean?")}
+          <button class="tb${ok === true ? " on ok" : ""}" data-top="${id}" data-v="1" data-d="${key}">✓ ${L("clean")}</button>
+          <button class="tb${ok === false ? " on no" : ""}" data-top="${id}" data-v="0" data-d="${key}">✗ ${L("not")}</button></div>`;
+      }
+      return `<li>${esc(L(e.n))} <small>(${esc(L(e.eq))})</small>${w ? ` — <b>${w.map(num).join(" / ")} ${L("kg")}</b>` : ""}${top}</li>`;
     }).join("") + "</ul>";
   }
+  const warn = x.warn ? `<div class="pwarn">⚠ ${L("Something hurts: skip or replace this today.")}</div>` : "";
   const mark = stt === "done" ? `<span class="pst ok">${L("✓ done")}</span>` : stt === "missed" ? `<span class="pst no">${L("✗ missed")}</span>` : "";
   let btn = "";
   if (stt === "done") btn = `<button class="pbtn ghost" data-undo="${x.slot}" data-d="${key}">${L("Remove the mark")}</button>`;
@@ -34,7 +43,7 @@ function item(x, key, stt, isToday) {
     <div class="phead"><button class="ptype" style="background:${ty.c}" data-ty="${x.ty}">${L(ty.n)}</button>
       <b>${esc(L(x.title))}</b><span class="pmin">${L("{n} min", { n: x.min })}</span></div>${mark}
     ${x.tm ? `<div class="ptm">${L("work {w} s · rest {r} s", { w: x.tm[0], r: x.tm[1] })}</div>` : ""}
-    <div class="pnote">${esc(L(x.note))}</div>${ex}
+    <div class="pnote">${esc(L(x.note))}</div>${warn}${ex}
     <div class="ptyd" hidden>${esc(L(ty.d))}</div>${btn}</div>`;
 }
 
@@ -147,10 +156,35 @@ function renderDay() {
   const part = (name, xs) => `<h2>${L(name)}</h2>` + xs.map((x) => item(x, key, stt(x), isToday)).join("");
   $("plan").innerHTML = part("Morning", p.m) + (p.e.length ? part("Evening", p.e) : "") + editBtn;
 }
-function renderWkinfo(p) {
-  const W = P.WEEKS[p.st.week - 1];
-  $("wkinfo").innerHTML = `<div class="tday"><b>${L("Cycle {c} · week {w} of {t}: {n}", { c: p.st.cycle, w: p.st.pos, t: p.st.len, n: L(W.n) })}</b><p class="note">${esc(L(W.d))}</p></div>`;
+const QS = [["sleep", "Slept badly?"], ["pulse", "Morning pulse above your usual?"], ["pain", "Something pulls or hurts (joint, tendon)?"]];
+const WHY = { sleep: "slept badly", pulse: "pulse above usual", pain: "something hurts", week: "two lightened days in a row this week" };
+function checkBox(key) {
+  const c = P.checkOf(key);
+  if (c && !chk) {
+    const yes = QS.filter(([k]) => c[k]).map(([k]) => L(WHY[k]));
+    return `<div class="chk done"><b>☀ ${L("Morning check")}:</b> ${yes.length ? esc(yes.join(", ")) : L("all fine")}
+      <button class="tb" data-chk="edit">${L("Change")}</button></div>`;
+  }
+  const a = chk || (c ? Object.assign({}, c) : { sleep: false, pulse: false, pain: false }); chk = a;
+  return `<div class="chk"><b>☀ ${L("Morning check")}</b><p class="note">${L("Answer before the first workout. Any “yes” makes the day light.")}</p>` +
+    QS.map(([k, q]) => `<div class="qrow"><span>${L(q)}</span><button class="tb${a[k] ? "" : " on ok"}" data-chk="${k}" data-v="0">${L("No")}</button><button class="tb${a[k] ? " on no" : ""}" data-chk="${k}" data-v="1">${L("Yes")}</button></div>`).join("") +
+    `<button class="pbtn" data-chk="save">${L("Save")}</button></div>`;
 }
+function renderWkinfo(p) {
+  const W = P.WEEKS[p.st.week - 1], key = P.ymd(at(shift));
+  let h = `<div class="tday"><b>${L("Cycle {c} · week {w} of {t}: {n}", { c: p.st.cycle, w: p.st.pos, t: p.st.len, n: L(W.n) })}</b><p class="note">${esc(L(W.d))}</p></div>`;
+  if (shift === 0) h += checkBox(key);
+  if (p.light) h += `<div class="lightday">🌿 <b>${L("Light day")}</b> — ${esc(p.light.why.map((k) => L(WHY[k])).join(", "))}. ${L("Everything as in the Light week.")}</div>`;
+  $("wkinfo").innerHTML = h;
+}
+$("wkinfo").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-chk]"); if (!b) return;
+  const k = b.dataset.chk, key = P.ymd(at(shift));
+  if (k === "edit") { chk = Object.assign({}, P.checkOf(key)); }
+  else if (k === "save") { P.setCheck(key, chk); chk = null; }
+  else chk[k] = b.dataset.v === "1";
+  renderDay(); renderSummary();
+});
 
 // Таблица недели: по дням утро и вечер, у каждого пункта ✓ / ✗ / ·; итог недели и цикла.
 function renderSummary() {
@@ -161,7 +195,7 @@ function renderSummary() {
   const icon = { done: "✓", missed: "✗", ahead: "·" };
   const rows = s.days.map((r) => {
     const cell = (xs) => xs.map((c) => `<span class="sc ${c.stt}">${icon[c.stt]} ${esc(L(c.x.title))}</span>`).join("");
-    return `<div class="srow"><b>${L(SD[r.d.getDay()])} ${dm(r.d)}</b><div><small>${L("Morning")}</small>${cell(r.m)}</div>${r.e.length ? `<div><small>${L("Evening")}</small>${cell(r.e)}</div>` : ""}</div>`;
+    return `<div class="srow"><b>${L(SD[r.d.getDay()])} ${dm(r.d)}${r.light ? " 🌿" : ""}</b><div><small>${L("Morning")}</small>${cell(r.m)}</div>${r.e.length ? `<div><small>${L("Evening")}</small>${cell(r.e)}</div>` : ""}</div>`;
   }).join("") || `<p class="note">${L("Before the start of the program.")}</p>`;
   const tot = s.done + s.missed, pct = tot ? Math.round(100 * s.done / tot) : 0;
   const types = Object.entries(s.byType).map(([k, v]) =>
@@ -180,10 +214,31 @@ function renderSummary() {
       `<tr><td>${i + 1}. ${L(P.WEEKS[stW.weeks[i] - 1].n)}</td><td>${w.done} ✓</td><td>${w.missed} ✗</td><td>${w.ahead ? L("{n} ahead", { n: w.ahead }) : ""}</td></tr>`).join("") +
       `</table><p class="sum">${L("Cycle: {d} done · {m} missed", { d: all.done, m: all.missed })}${all.ahead ? L(" · {a} ahead", { a: all.ahead }) : ""}${L(" · {h} h", { h: Math.round(all.min / 60) })}</p>
       <div class="chips">${Object.entries(ct).map(([k, v]) => `<span class="sc" style="border-color:${P.TYPES[k].c}">${L("{a}: {d} of {n}", { a: L(P.TYPES[k].n), d: v.done, n: v.all })}</span>`).join("")}</div>`;
+    const lightC = weeks.reduce((a, w) => a + w.light, 0);
+    if (lightC) cyc += `<p class="note">🌿 ${L("Light days in the cycle: {n}", { n: lightC })}</p>`;
+    const end = new Date(c0); end.setDate(c0.getDate() + 7 * stW.len - 1);
+    const pf = new Date(c0); pf.setDate(c0.getDate() - 7 * stW.len);
+    const adv = P.cycleAdvice(P.ymd(c0), P.ymd(end), P.ymd(pf)), EXS = P.allEx();
+    if (adv.length) cyc += `<h3>${L("Weights for the next cycle")}</h3>` + adv.map((a) => {
+      const n = esc(L((EXS[a.ex] || { n: a.ex }).n));
+      if (a.kind === "add") return `<p>${n}: ${L("technical max was clean — +2.5 kg next cycle.")} ${a.done ? `<b>✓ ${L("added")}</b>` : `<button class="tb" data-addex="${a.ex}" data-d="${a.d}">+${num(2.5)} ${L("kg")}</button>`}</p>`;
+      if (a.kind === "stuck") return `<p>${n}: ${L("two cycles without a clean technical max — the weight stays; look at what gets in the way (sleep, technique, other load).")}</p>`;
+      return `<p>${n}: ${L("technical max was not clean — the weight stays.")}</p>`;
+    }).join("");
   }
+  // Пропущено две недели подряд: тот же день недели и тот же пункт.
+  const s0 = P.summary(span(new Date(sun.getTime() - 7 * P.DAY), 7)), was = new Set();
+  for (const r of s0.days) for (const c of [...r.m, ...r.e]) if (c.stt === "missed") was.add(r.d.getDay() + "|" + c.x.id);
+  const twice = [];
+  for (const r of s.days) for (const c of [...r.m, ...r.e]) if (c.stt === "missed" && was.has(r.d.getDay() + "|" + c.x.id)) twice.push(L(SD[r.d.getDay()]) + " · " + L(c.x.title));
+  const twiceH = twice.length ? `<div class="lightday">${L("Missed two weeks in a row — change, remove or keep?")}<br>${esc(twice.join("; "))}</div>` : "";
+  const lightH = s.light ? `<p class="note">🌿 ${L("Light days: {n}", { n: s.light })}</p>` : "";
   $("summary").innerHTML = `<div class="wkbar"><button id="wprev" aria-label="previous week">‹</button><h2>${label}</h2><button id="wnext" aria-label="next week">›</button></div>
     <p class="sum">${L("{d} done · {m} missed", { d: s.done, m: s.missed })}${s.ahead ? L(" · {a} ahead", { a: s.ahead }) : ""}${tot ? L(" · {p} % of the past days", { p: pct }) : ""}${L(" · {h} h", { h: Math.round(s.min / 60 * 10) / 10 })}</p>
-    <div class="chips">${types}</div>${rows}${cyc}`;
+    <div class="chips">${types}</div>${lightH}${twiceH}${rows}${cyc}`;
+  $("summary").querySelectorAll("button[data-addex]").forEach((b) => b.addEventListener("click", () => {
+    P.applyAdd(b.dataset.addex, b.dataset.d); render();
+  }));
   $("wprev").addEventListener("click", () => { wshift--; renderSummary(); });
   $("wnext").addEventListener("click", () => { wshift++; renderSummary(); });
 }
@@ -228,6 +283,11 @@ function render() {
 $("plan").addEventListener("click", (e) => {
   const eb = e.target.closest("button[data-e]");
   if (eb) { editAct(eb); return; }
+  const tb = e.target.closest("button[data-top]");
+  if (tb) {
+    const cur = (P.topsOf()[tb.dataset.top] || []).find((z) => z.d === tb.dataset.d), v = tb.dataset.v === "1";
+    P.setTop(tb.dataset.top, tb.dataset.d, cur && cur.ok === v ? null : v); render(); return;
+  }
   const t = e.target.closest("button.ptype");
   if (t) { const d = t.closest(".pitem").querySelector(".ptyd"); d.hidden = !d.hidden; return; }
   const b = e.target.closest("button[data-mark]");

@@ -129,6 +129,22 @@
     "Weights circuit (Power in the speed week)": "Круг с весом (в скоростную неделю — взрыв)", "Strength (gym)": "Силовая (зал)",
     "Own item": "Свой пункт", "Own item without a timer (walk, pool…)": "Свой пункт без таймера (прогулка, бассейн…)",
     "My exercise": "Моё упражнение", "My activity": "Моё занятие",
+    // когда менять нагрузку
+    "Morning check": "Утренняя проверка", "Slept badly?": "Плохо спал?", "Morning pulse above your usual?": "Пульс утром выше вашего обычного?",
+    "Something pulls or hurts (joint, tendon)?": "Где-то тянет или болит (сустав, сухожилие)?",
+    "Answer before the first workout. Any “yes” makes the day light.": "Ответьте до первой тренировки. Любое «да» делает день лёгким.",
+    "No": "Нет", "Yes": "Да", "all fine": "всё в порядке", "slept badly": "плохо спал", "pulse above usual": "пульс выше обычного",
+    "something hurts": "что-то болит", "two lightened days in a row this week": "на этой неделе два лёгких дня подряд",
+    "Light day": "Лёгкий день", "Everything as in the Light week.": "Всё как в лёгкую неделю.",
+    "Something hurts: skip or replace this today.": "Что-то болит: сегодня пропустите или замените.",
+    "Technical max clean?": "Тех. максимум чисто?", "clean": "чисто", "not": "нет",
+    "Missed two weeks in a row — change, remove or keep?": "Пропущено две недели подряд — заменить, убрать или оставить?",
+    "Light days: {n}": "Лёгких дней: {n}", "Light days in the cycle: {n}": "Лёгких дней за цикл: {n}",
+    "Weights for the next cycle": "Веса на следующий цикл",
+    "technical max was clean — +2.5 kg next cycle.": "технический максимум чисто — в следующем цикле +2,5 кг.", "added": "прибавлено",
+    "two cycles without a clean technical max — the weight stays; look at what gets in the way (sleep, technique, other load).":
+      "два цикла без чистого технического максимума — вес остаётся; посмотрите, что мешает (сон, техника, остальная нагрузка).",
+    "technical max was not clean — the weight stays.": "технический максимум не чисто — вес остаётся.",
     // ---------- веса ----------
     "Weights": "Веса", "Technical max": "Технический максимум",
     "— the heaviest weight you can lift with clean technique a few times. The program counts today’s weights from it.":

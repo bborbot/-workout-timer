@@ -182,12 +182,60 @@
   // Упражнения: встроенные + свои (wt_ex = {id: {n, eq}}).
   const allEx = () => Object.assign({}, EX, ls.get("wt_ex", {}));
 
-  // План на дату: пункты с местом в дне (slot: m0, m1 … e0 …) — по нему ставится отметка.
+  // ---------- когда менять нагрузку (19.12.2026, по предложению GPT, правила утвердил Борис) ----------
+  // Утренняя проверка: wt_check = {дата: {sleep, pulse, pain}} — «да» = плохо спал / пульс выше обычного / тянет или болит.
+  // Порог «выше обычного» человек решает сам: числа программа не подбирает.
+  const checkOf = (key) => ls.get("wt_check", {})[key] || null;
+  function setCheck(key, c) { const all = ls.get("wt_check", {}); if (c) all[key] = c; else delete all[key]; ls.set("wt_check", all); }
+  const bad = (c) => !!(c && (c.sleep || c.pulse || c.pain));
+  // Почему день облегчён: свой ответ утром, либо раньше на этой неделе было два облегчённых дня подряд.
+  function lightReason(date) {
+    const key = ymd(date), c = checkOf(key);
+    if (bad(c)) return { why: ["sleep", "pulse", "pain"].filter((k) => c[k]) };
+    const sun = noon(date); sun.setDate(sun.getDate() - sun.getDay());
+    let prev = false;
+    for (let d = new Date(sun); ymd(d) < key; d.setDate(d.getDate() + 1)) {
+      const b = bad(checkOf(ymd(d)));
+      if (b && prev) return { why: ["week"] };
+      prev = b;
+    }
+    return null;
+  }
+  // План на дату: пункты с постоянным id (slot) — по нему ставится отметка. Облегчённый день идёт как «Лёгкая» неделя.
   function plan(date) {
     const st = state(date);
     if (!st || st.before) return null;
-    const p = day(date.getDay(), st.week);
-    return { st, m: p.m, e: p.e, all: [...p.m, ...p.e] };
+    const light = lightReason(date), c = checkOf(ymd(date));
+    const p = day(date.getDay(), light ? 5 : st.week);
+    if (c && c.pain) for (const x of [...p.m, ...p.e]) if (x.ty === "power" || x.ty === "speed") x.warn = true;
+    return { st, light, m: p.m, e: p.e, all: [...p.m, ...p.e] };
+  }
+  // Подход на технический максимум в неделю «Максимальная сила»: wt_tops = {упражнение: [{d, ok, ap}]}, ap — прибавка уже сделана.
+  const topsOf = () => ls.get("wt_tops", {});
+  function setTop(ex, key, ok) {
+    const all = topsOf(), xs = (all[ex] || []).filter((x) => x.d !== key);
+    if (ok !== null) xs.push({ d: key, ok }); xs.sort((a, b) => (a.d < b.d ? -1 : 1));
+    all[ex] = xs; ls.set("wt_tops", all);
+  }
+  // Подсказки по весам на цикл [from, to]: чисто — +2,5 кг; не вышло два цикла подряд — вес стоит, искать помеху.
+  function cycleAdvice(from, to, prevFrom) {
+    const out = [], all = topsOf();
+    for (const [ex, xs] of Object.entries(all)) {
+      const cur = xs.filter((x) => x.d >= from && x.d <= to), last = cur[cur.length - 1];
+      if (!last) continue;
+      if (last.ok) out.push({ ex, kind: "add", done: !!last.ap, d: last.d });
+      else {
+        const prev = xs.filter((x) => x.d >= prevFrom && x.d < from), pl = prev[prev.length - 1];
+        out.push({ ex, kind: pl && !pl.ok ? "stuck" : "stay" });
+      }
+    }
+    return out;
+  }
+  function applyAdd(ex, key) {
+    const w = ls.get("wt_weights", {}), cur = tmOf(ex);
+    if (!cur) return;
+    w[ex] = w[ex] || {}; w[ex].tm = cur + 2.5; ls.set("wt_weights", w);
+    const all = topsOf(); for (const x of all[ex] || []) if (x.d === key) x.ap = true; ls.set("wt_tops", all);
   }
   // Отметки пунктов программы: множество «дата|slot» из журнала wt_log (поле p).
   function doneSet() {
@@ -197,10 +245,11 @@
   }
   // Итог по датам: сколько пунктов сделано, пропущено (день прошёл), впереди; по типам нагрузки.
   function summary(dates) {
-    const done = doneSet(), today = ymd(new Date()), r = { done: 0, missed: 0, ahead: 0, min: 0, byType: {}, days: [] };
+    const done = doneSet(), today = ymd(new Date()), r = { done: 0, missed: 0, ahead: 0, min: 0, light: 0, byType: {}, days: [] };
     for (const d of dates) {
       const p = plan(d); if (!p) continue;
-      const key = ymd(d), past = key < today, row = { d, key, m: [], e: [] };
+      if (p.light && ymd(d) <= today) r.light++;
+      const key = ymd(d), past = key < today, row = { d, key, m: [], e: [], light: p.light };
       for (const x of p.all) {
         const ok = done.has(key + "|" + x.slot), stt = ok ? "done" : past ? "missed" : "ahead";
         r[stt]++; if (ok) r.min += x.min;
@@ -237,5 +286,6 @@
 
   window.PROG = { weeksOf, DEFAULT_WEEKS, ls, ymd, tmOf, DEFAULT_TM, plan, doneSet, summary, DAY, parse, state, day, href, weightFor, weekCounts, WEEKS, TYPES, EX, DAYEX,
                   KINDS, template, saveTemplate, defaultDay, isCustom, allEx, PCT,
+                  checkOf, setCheck, lightReason, topsOf, setTop, cycleAdvice, applyAdd, noon,
                   active: () => !!(ls.get("wt_prog", null) || {}).start };
 })();

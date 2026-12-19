@@ -180,3 +180,13 @@ html[lang="ru"] .l-en { display:none; } html:not([lang="ru"]) .l-ru { display:no
 .erow3 { display:flex; gap:8px; } .erow3 label { flex:1; }
 .eform label.echk { display:inline-block; margin:3px 10px 3px 0; color:var(--fg); }
 select[id^=add_] { font-size:16px; padding:6px; border-radius:8px; margin-right:6px; max-width:65%; }
+
+/* утренняя проверка и правила (19.12.2026) */
+.chk { background:var(--card); border:2px solid var(--accent); border-radius:14px; padding:8px 12px; margin:0 0 10px; }
+.chk.done { border-width:1px; border-color:var(--line); font-size:16px; }
+.qrow { display:flex; align-items:center; gap:6px; margin:6px 0; } .qrow span { flex:1; font-size:16px; }
+.tb { padding:6px 12px; font-size:16px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--fg); font-weight:600; }
+.tb.on.ok { background:var(--rest); color:#fff; border-color:transparent; } .tb.on.no { background:var(--work); color:#fff; border-color:transparent; }
+.lightday { background:var(--card); border:2px solid var(--rest); border-radius:12px; padding:8px 12px; margin:0 0 10px; font-size:16px; }
+.pwarn { color:var(--work); font-weight:700; font-size:15px; margin:4px 0; }
+.toprow { font-size:15px; margin:4px 0 6px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
