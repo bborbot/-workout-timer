@@ -81,7 +81,7 @@
     // пункты программы
     "Basketball dribbling": "Баскетбольный дриблинг", "Long walk": "Длинная прогулка", "Pool": "Бассейн", "Weights circuit": "Круг с весом",
     "Power: jumps & throws": "Взрыв: прыжки и броски", "Strength: long day": "Сила: длинный день", "Strength: back-off": "Сила: back-off",
-    "Reaction": "Реакция", "Speed & reaction": "Скорость и реакция", "{w} kg": "{w} кг", "Basketball footwork": "Баскетбольные шаги", "Heavy bag": "Груша", "Light boxing": "Лёгкий бокс",
+    "Reaction": "Реакция", "Speed & reaction": "Скорость и реакция", "{w} kg": "{w} кг", "Boxing footwork": "Работа ног в боксе", "Heavy bag": "Груша", "Light boxing": "Лёгкий бокс",
     "Dynamic stretching": "Динамическая растяжка", "Legs outside": "Ноги на улице", "Animal moves": "Animal moves",
     "3–4 moves: joint circles, rope flow, stick or nothing, squats, dynamic stretch.": "3–4 движения: вращения в суставах, rope flow, палка или без всего, приседания, динамическая растяжка.",
     "Swim at an easy steady pace.": "Плавать в лёгком ровном темпе.",
@@ -101,7 +101,7 @@
     "Warm-up sets (rest ~1 min) → technical max × 1 (rest 3–4 min) → −10 % × 2 → −10 % × 3 (rest ~2 min).": "Разминочные подходы (отдых ~1 мин) → технический максимум × 1 (отдых 3–4 мин) → −10 % × 2 → −10 % × 3 (отдых ~2 мин).",
     "2–3 sets at 30–40 %, calm.": "2–3 подхода по 30–40 %, спокойно.",
     "Instead of the footwork: tennis ball, slips, reaction to a signal.": "Вместо шагов: теннисный мяч, уклоны, реакция на сигнал.",
-    "Learning the steps, calm.": "Изучаю шаги, спокойно.",
+    "Boxing steps, calm: step-drag (forward, back, sideways), L-step, pivot, switch step, cross step.": "Шаги в боксе, спокойно: шаг с подтягиванием (вперёд, назад, в стороны), L-шаг, разворот (пивот), смена стойки, перекрёстный шаг.",
     "3-minute rounds, medium pace.": "Раунды по 3 минуты, средний темп.", "About 10 punches per round, each at full power.": "Около 10 ударов за раунд, каждый в полную силу.",
     "As many fast, light punches as you can. Or shadow boxing with the band.": "Как можно больше быстрых лёгких ударов. Или бой с тенью с резинкой.",
     "Technique only.": "Только техника.", "Easy.": "Легко.", "Light, relaxed.": "Легко, расслабленно.",

@@ -116,7 +116,7 @@
     // ---------- вечер ----------
     const steps = () => W === 3 && dow === 1
       ? it("speed", "speed", "Reaction", T(10, 50, 10), "Instead of the footwork: tennis ball, slips, reaction to a signal.")
-      : it("speed", "technique", "Basketball footwork", T(60, 30, 10), "Learning the steps, calm.");
+      : it("speed", "technique", "Boxing footwork", T(60, 30, 10), "Boxing steps, calm: step-drag (forward, back, sideways), L-step, pivot, switch step, cross step.");
     const bagW = () => [null,
       it("bag", "endurance", "Heavy bag", T(180, 60, 10), "3-minute rounds, medium pace."),
       it("jumps", "power", "Heavy bag", T(20, 40, 10), "About 10 punches per round, each at full power."),
