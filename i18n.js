@@ -188,7 +188,9 @@
   function trNode(n) {
     if (n.nodeType === 3) {
       const t = norm(n.nodeValue);
-      if (t && RU[t] !== undefined) {
+      // Перевод, равный оригиналу (Animal moves, Back-off, OK), не трогать: иначе наблюдатель
+      // видит изменение и переписывает узел по кругу — 19.12 так повисла страница на телефоне.
+      if (t && RU[t] !== undefined && RU[t] !== t) {
         const lead = n.nodeValue.match(/^\s*/)[0], tail = n.nodeValue.match(/\s*$/)[0];
         n.nodeValue = lead + RU[t] + tail;
       }
@@ -196,7 +198,7 @@
       if (n.tagName === "SCRIPT" || n.tagName === "STYLE") return;
       for (const a of ["placeholder", "aria-label", "title"]) {
         const v = n.getAttribute && n.getAttribute(a);
-        if (v && RU[norm(v)] !== undefined) n.setAttribute(a, RU[norm(v)]);
+        if (v && RU[norm(v)] !== undefined && RU[norm(v)] !== norm(v)) n.setAttribute(a, RU[norm(v)]);
       }
       for (const c of n.childNodes) trNode(c);
     }
