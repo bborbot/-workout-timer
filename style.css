@@ -159,3 +159,8 @@ input[type=date] { font-size:17px; padding:6px; }
 .sc.missed { border-color:var(--work); color:var(--work); font-weight:700; }
 .sc.ahead { color:var(--muted); }
 .ctab { width:100%; border-collapse:collapse; font-size:16px; } .ctab td { padding:4px 6px; border-bottom:1px solid var(--line); }
+
+/* два языка (19.12.2026): кнопка RU / EN и тексты подсказок */
+html[lang="ru"] .l-en { display:none; } html:not([lang="ru"]) .l-ru { display:none; }
+.langbtn { position:fixed; top:calc(8px + env(safe-area-inset-top)); right:10px; z-index:50; padding:6px 12px; font-size:16px; font-weight:700;
+  border:2px solid var(--line); border-radius:10px; background:var(--card); color:var(--fg); }

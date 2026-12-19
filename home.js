@@ -3,7 +3,7 @@
 "use strict";
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];   // неделя с воскресенья (оператор 19.12.2026)
 const SDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];  // расписание wt_sched хранится с понедельника = 0
-const H = window.HOME;   // {order:[key...], apps:{key:{name, color, min, goal}}}
+const H = window.HOME, L = window.L || ((s, v) => s);   // {order:[key...], apps:{key:{name, color, min, goal}}}
 let weekShift = 0;
 
 const store = {
@@ -34,32 +34,32 @@ function plan() {
 // «Today» и «Tomorrow» из расписания; ✓ — если за сегодня есть отметка этой тренировки (по одной на пункт).
 function renderProgToday(box) {
   const now = new Date(), st = PR.state(now);
-  if (!st || st.before) { box.innerHTML = `<div class="tday tmini"><div><b>My program</b> · starts ${st ? st.start : ""}</div><a class="mk" href="program.html">open</a></div>`; return; }
+  if (!st || st.before) { box.innerHTML = `<div class="tday tmini"><div>${L("My program · starts {d}", { d: st ? st.start.split("-").reverse().join(".") : "" })}</div><a class="mk" href="program.html">${L("open")}</a></div>`; return; }
   const p = PR.plan(now), ds = PR.doneSet();
   const chip = (x) => { const done = ds.has(ymd(now) + "|" + x.slot);
-    return `<a class="chip${done ? " done" : ""}" style="background:${PR.TYPES[x.ty].c}" href="program.html">${done ? "✓ " : ""}${x.title}</a>`; };
-  const line = (n, xs) => xs.length ? `<div class="tslot"><span class="tsn">${n}</span><span class="chips">${xs.map(chip).join("")}</span></div>` : "";
-  box.innerHTML = `<div class="tday"><div class="thead"><b>Today · ${DAYS[now.getDay()]}</b><a href="program.html">📋 program</a></div>
-    <div class="tmr">Cycle ${st.cycle} · week ${st.week}: ${PR.WEEKS[st.week - 1].n}</div>${line("Morning", p.m)}${line("Evening", p.e)}</div>`;
+    return `<a class="chip${done ? " done" : ""}" style="background:${PR.TYPES[x.ty].c}" href="program.html">${done ? "✓ " : ""}${L(x.title)}</a>`; };
+  const line = (n, xs) => xs.length ? `<div class="tslot"><span class="tsn">${L(n)}</span><span class="chips">${xs.map(chip).join("")}</span></div>` : "";
+  box.innerHTML = `<div class="tday"><div class="thead"><b>${L("Today · {d}", { d: L(DAYS[now.getDay()]) })}</b><a href="program.html">${L("📋 program")}</a></div>
+    <div class="tmr">${L("Cycle {c} · week {w}: {n}", { c: st.cycle, w: st.week, n: L(PR.WEEKS[st.week - 1].n) })}</div>${line("Morning", p.m)}${line("Evening", p.e)}</div>`;
 }
 function renderToday() {
   const box = document.getElementById("today"), s = sched(), di = (new Date().getDay() + 6) % 7;
   if (PR) { renderProgToday(box); return; }
   if (!schedCounts()) {
-    box.innerHTML = `<div class="tday tmini"><div><b>Today</b> · no schedule yet</div><a class="mk" href="schedule.html">🗓 make one</a> · <a class="mk" href="program.html">📋 program</a></div>`;
+    box.innerHTML = `<div class="tday tmini"><div>${L("Today · no schedule yet")}</div><a class="mk" href="schedule.html">${L("🗓 make one")}</a> · <a class="mk" href="program.html">${L("📋 program")}</a></div>`;
     return;
   }
   const left = readLog().filter((x) => x.d === ymd(new Date())).map((x) => x.t);
   const line = (d, mark) => SLOTS.filter(([sk]) => (d[sk] || []).length).map(([sk, sn]) =>
-    `<div class="tslot"><span class="tsn">${sn}</span><span class="chips">` + d[sk].map((k) => {
+    `<div class="tslot"><span class="tsn">${L(sn)}</span><span class="chips">` + d[sk].map((k) => {
       let done = false;
       if (mark) { const j = left.indexOf(k); if (j >= 0) { left.splice(j, 1); done = true; } }
-      return `<a class="chip${done ? " done" : ""}" style="background:${H.apps[k].color}" href="${k}.html">${done ? "✓ " : ""}${H.apps[k].short}</a>`;
-    }).join("") + "</span></div>").join("") || '<p class="note">Rest day.</p>';
+      return `<a class="chip${done ? " done" : ""}" style="background:${H.apps[k].color}" href="${k}.html">${done ? "✓ " : ""}${L(H.apps[k].short)}</a>`;
+    }).join("") + "</span></div>").join("") || `<p class="note">${L("Rest day.")}</p>`;
   const nd = (di + 1) % 7;
-  const tmr = SLOTS.flatMap(([sk]) => (s[nd] || {})[sk] || []).map((k) => H.apps[k].short).join(", ") || "rest";
-  box.innerHTML = `<div class="tday"><div class="thead"><b>Today · ${SDAYS[di]}</b><a href="schedule.html">🗓 schedule</a></div>
-    ${line(s[di] || {}, true)}<div class="tmr">Tomorrow · ${SDAYS[nd]}: ${tmr}</div></div>`;
+  const tmr = SLOTS.flatMap(([sk]) => (s[nd] || {})[sk] || []).map((k) => L(H.apps[k].short)).join(", ") || L("rest");
+  box.innerHTML = `<div class="tday"><div class="thead"><b>${L("Today · {d}", { d: L(SDAYS[di]) })}</b><a href="schedule.html">${L("🗓 schedule")}</a></div>
+    ${line(s[di] || {}, true)}<div class="tmr">${L("Tomorrow · {d}: {l}", { d: L(SDAYS[nd]), l: tmr })}</div></div>`;
 }
 function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function weekStart(shift) {   // воскресенье
@@ -86,24 +86,24 @@ function render() {
     card.querySelector(".n").textContent = s.plan ? `${s.n} / ${s.plan}` : String(s.n);
     card.classList.toggle("ok", s.plan > 0 && s.n >= s.plan);
     const fromSched = !!(PR || schedCounts());
-    card.querySelector(".pv").textContent = (s.plan ? `${s.plan}× a week` : "no goal") + (PR ? " · from program" : fromSched ? " · from schedule" : "");
+    card.querySelector(".pv").textContent = (s.plan ? L("{n}× a week", { n: s.plan }) : L("no goal")) + (PR ? L(" · from program") : fromSched ? L(" · from schedule") : "");
     card.querySelectorAll(".pm").forEach((b) => { b.hidden = fromSched; });
-    card.querySelector(".pmin").textContent = s.m ? ` · ${s.m} min this week` : "";
+    card.querySelector(".pmin").textContent = s.m ? L(" · {n} min this week", { n: s.m }) : "";
   }
-  document.getElementById("wk").textContent = weekShift === 0 ? "This week" : `${f(dates[0])} – ${f(dates[6])}`;
+  document.getElementById("wk").textContent = weekShift === 0 ? L("This week") : `${f(dates[0])} – ${f(dates[6])}`;
   document.getElementById("next").disabled = weekShift >= 0;
   const box = document.getElementById("days"); box.innerHTML = "";
   dates.forEach((d, i) => {
     const row = document.createElement("div"); row.className = "day" + (keys[i] === today ? " today" : "");
-    row.innerHTML = `<span class="dn">${DAYS[i]} ${d.getDate()}</span>`;
+    row.innerHTML = `<span class="dn">${L(DAYS[i])} ${d.getDate()}</span>`;
     const chips = document.createElement("span"); chips.className = "chips";
     const items = st.inWeek.filter((x) => x.d === keys[i]);
     if (!items.length) chips.innerHTML = '<span class="none">—</span>';
     items.forEach((x) => {
       const c = document.createElement("button"); c.className = "chip"; c.style.background = H.apps[x.t].color;
-      c.textContent = H.apps[x.t].name + (x.m ? ` ${x.m}′` : "");
+      c.textContent = L(H.apps[x.t].name) + (x.m ? ` ${x.m}′` : "");
       c.addEventListener("click", () => {
-        if (!confirm(`Remove “${H.apps[x.t].name}” on ${DAYS[i]} ${d.getDate()}?`)) return;
+        if (!confirm(L("Remove “{n}” on {d}?", { n: L(H.apps[x.t].name), d: L(DAYS[i]) + " " + d.getDate() }))) return;
         const l = readLog(), j = l.findIndex((y) => y.id === x.id && y.d === x.d && y.t === x.t);
         if (j >= 0) { l.splice(j, 1); writeLog(l); render(); renderToday(); }
       });
@@ -112,7 +112,7 @@ function render() {
     row.appendChild(chips); box.appendChild(row);
   });
   document.getElementById("sum").textContent =
-    `Workouts: ${st.total} · ${st.minutes} min · plan met: ${st.met} of ${st.planned.length}`;
+    L("Workouts: {t} · {m} min · plan met: {a} of {b}", { t: st.total, m: st.minutes, a: st.met, b: st.planned.length });
 }
 
 // Итог прошлой недели: показывается сам при первом открытии на новой неделе, до нажатия «OK».
@@ -124,17 +124,17 @@ function report() {
   const rows = H.order.filter((k) => st.per[k].plan > 0 || st.per[k].n > 0).map((k) => {
     const s = st.per[k], ok = s.plan > 0 && s.n >= s.plan;
     const mark = s.plan ? (ok ? '<b class="yes">✓</b>' : '<b class="no">✗</b>') : '<b class="na">·</b>';
-    return `<tr><td>${mark}</td><td>${H.apps[k].name}</td><td>${s.n}${s.plan ? " of " + s.plan : ""}</td><td>${s.m} min</td></tr>`;
+    return `<tr><td>${mark}</td><td>${L(H.apps[k].name)}</td><td>${s.plan ? L("{n} of {p}", { n: s.n, p: s.plan }) : s.n}</td><td>${L("{n} min", { n: s.m })}</td></tr>`;
   }).join("");
-  box.innerHTML = `<div class="rep"><h2>Last week · ${f(d[0])} – ${f(d[6])}</h2>
-    <p class="sum">Plan met: ${st.met} of ${st.planned.length} · ${st.total} workouts · ${st.minutes} min</p>
+  box.innerHTML = `<div class="rep"><h2>${L("Last week · {a} – {b}", { a: f(d[0]), b: f(d[6]) })}</h2>
+    <p class="sum">${L("Plan met: {a} of {b} · {t} workouts · {m} min", { a: st.met, b: st.planned.length, t: st.total, m: st.minutes })}</p>
     <table>${rows}</table><button class="sub" id="repok">OK</button></div>`;
   document.getElementById("repok").addEventListener("click", () => { store.set("wt_seen", cur); report(); });
 }
 
 document.querySelectorAll(".card .plus").forEach((b) => b.addEventListener("click", () => {
   const k = b.closest(".card").dataset.key;
-  const ans = prompt(`${H.apps[k].name} today. Minutes (leave empty if unknown):`, "");
+  const ans = prompt(L("{n} today. Minutes (leave empty if unknown):", { n: L(H.apps[k].name) }), "");
   if (ans === null) return;
   const m = parseInt(ans, 10), l = readLog();
   l.push({ d: ymd(new Date()), t: k, m: Number.isFinite(m) && m > 0 ? Math.min(m, 600) : 0, id: Date.now() });

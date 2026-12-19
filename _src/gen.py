@@ -4,6 +4,7 @@
 import html, json, re, sys
 sys.path.insert(0, "_src")
 from guides import GUIDES
+from guides_ru import GUIDES_RU
 from PIL import Image, ImageDraw, ImageFont
 
 APPS = {
@@ -76,7 +77,7 @@ PAGE = """<!doctype html>
 Work can be split into parts (e.g. 10 + 10 + 10 s): a short click marks each new part, the music goes on.
 Built-in music: Kevin MacLeod, <a href="credits.html">track list</a>.</p>
 <audio id="player" preload="auto"></audio>
-</main><script src="app.js"></script></body></html>
+</main><script src="i18n.js"></script><script src="app.js"></script></body></html>
 """
 
 INDEX = """<!doctype html>
@@ -117,6 +118,7 @@ In each workout, tap “Save music for offline use” once.</p>
 <p class="note"><a href="credits.html">Music and licenses</a></p>
 </main>
 <script>window.HOME = {home};</script>
+<script src="i18n.js"></script>
 <script src="program.js"></script>
 <script src="home.js"></script>
 </body></html>
@@ -157,18 +159,24 @@ GUIDE = """<!doctype html>
 <p class="disclaimer">This is the author’s personal view, not sports or medical advice. If you have health problems
 or injuries, or the workouts are for a child, ask a doctor or a coach first.</p>
 <a class="sub" href="{key}.html">Back to the timer</a>
-</main></body></html>
+</main><script src="i18n.js"></script></body></html>
 """
 
 
-def guide_page(key, name):
+def guide_body(sections):
     parts = []
-    for i, (title, text) in enumerate(GUIDES[key]):
+    for i, (title, text) in enumerate(sections):
         if i == 0:
             parts.append(f'<section class="lead">{block(text)}</section>')
         else:
             parts.append(f"<details><summary>{inline(title)}</summary>{block(text)}</details>")
-    open(f"{key}-guide.html", "w", encoding="utf-8").write(GUIDE.format(key=key, name=name, body="\n".join(parts)))
+    return "\n".join(parts)
+
+
+def guide_page(key, name):
+    # Два языка (19.12.2026): оба текста на странице, показ по <html lang> (i18n.js).
+    body = f'<div class="l-en">{guide_body(GUIDES[key])}</div>\n<div class="l-ru">{guide_body(GUIDES_RU[key])}</div>'
+    open(f"{key}-guide.html", "w", encoding="utf-8").write(GUIDE.format(key=key, name=name, body=body))
 
 
 SCHED = """<!doctype html>
@@ -189,6 +197,7 @@ your weekly plan is counted from it. Stored on this phone only.</p>
 <a class="big" href="index.html">Done</a>
 </main>
 <script>window.HOME = {home};</script>
+<script src="i18n.js"></script>
 <script src="schedule.js"></script>
 </body></html>
 """
@@ -197,9 +206,9 @@ your weekly plan is counted from it. Stored on this phone only.</p>
 def all_guides():
     parts = []
     for key, (name, color, letter) in APPS.items():
-        first = GUIDES[key][0][1]
+        first = f'<div class="l-en">{block(GUIDES[key][0][1])}</div><div class="l-ru">{block(GUIDES_RU[key][0][1])}</div>'
         parts.append(f'<details class="gall"><summary><img src="icons/{key}-180.png" alt="">{html.escape(name)}</summary>'
-                     f'{block(first)}<a class="sub" href="{key}-guide.html">Full description and the author’s preferences →</a>'
+                     f'{first}<a class="sub" href="{key}-guide.html">Full description and the author’s preferences →</a>'
                      f'<a class="sub" href="{key}.html">Open the timer</a></details>')
     open("guides.html", "w", encoding="utf-8").write(GUIDE.replace("{name} — how to", "All workouts explained")
         .replace('<a class="back" href="{key}.html">← back to the timer</a>', '<a class="back" href="index.html">← all workouts</a>')
@@ -258,7 +267,7 @@ def main():
         '<link rel="stylesheet" href="style.css"></head><body><main>'
         '<a class="back" href="index.html">← back</a><h1>Music</h1>'
         '<p class="note">All music by Kevin MacLeod (incompetech.com), license CC BY 4.0. '
-        'Tracks are converted to mono and loudness-normalized.</p>' + "\n".join(rows) + "</main></body></html>")
+        'Tracks are converted to mono and loudness-normalized.</p>' + "\n".join(rows) + '</main><script src="i18n.js"></script></body></html>')
     print("generated")
 
 

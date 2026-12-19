@@ -195,7 +195,8 @@
   // Ссылка на таймер с числами пункта; p — место пункта в дне, по нему таймер ставит отметку.
   function href(x) {
     if (!x.tm) return null;
-    return `${x.k}.html?w=${x.tm[0]}&r=${x.tm[1]}&t=${x.tm[2]}&p=${x.slot || ""}&n=${encodeURIComponent(x.title + " · " + TYPES[x.ty].n + ". " + x.note)}`;
+    const L = window.L || ((s) => s);
+    return `${x.k}.html?w=${x.tm[0]}&r=${x.tm[1]}&t=${x.tm[2]}&p=${x.slot || ""}&n=${encodeURIComponent(L(x.title) + " · " + L(TYPES[x.ty].n) + ". " + L(x.note))}`;
   }
   // Вес на сегодня из технического максимума, округлённый до 2,5 кг.
   function weightFor(exId, pct) {

@@ -1,7 +1,7 @@
 // Веса: технический максимум и журнал рабочих весов по упражнениям; копия всех данных в файл и обратно.
 // wt_weights = {id: {tm: кг, log: [{d, kg}]}}, wt_bar = вес грифа.
 "use strict";
-const P = window.PROG, $ = (id) => document.getElementById(id);
+const P = window.PROG, $ = (id) => document.getElementById(id), L = window.L;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const W = () => P.ls.get("wt_weights", {});
 const num = (v) => { const x = parseFloat(String(v).replace(",", ".")); return Number.isFinite(x) && x >= 0 && x < 1000 ? x : null; };
@@ -11,8 +11,8 @@ function render() {
   const w = W();
   $("list").innerHTML = Object.entries(P.EX).map(([id, e]) => {
     const r = w[id] || {}, last = (r.log || []).slice(-3).reverse();
-    const hist = last.length ? last.map((x) => `${x.d.slice(8)}.${x.d.slice(5, 7)}: <b>${x.kg} kg</b>`).join(" · ") : "no entries yet";
-    return `<div class="slot" data-id="${id}"><h3>${esc(e.n)} <small class="note">${esc(e.eq)}</small></h3>
+    const hist = last.length ? last.map((x) => `${x.d.slice(8)}.${x.d.slice(5, 7)}: <b>${window.LANG === "ru" ? String(x.kg).replace(".", ",") : x.kg} ${L("kg")}</b>`).join(" · ") : L("no entries yet");
+    return `<div class="slot" data-id="${id}"><h3>${esc(L(e.n))} <small class="note">${esc(L(e.eq))}</small></h3>
       <div class="row"><span class="lbl">Tech max</span><input class="kg tm" type="number" inputmode="decimal" step="2.5" value="${P.tmOf(id) || ""}"><span class="note">kg</span></div>
       <div class="row"><span class="lbl">Today</span><input class="kg today" type="number" inputmode="decimal" step="2.5" placeholder="kg"><button class="add">Log</button></div>
       <p class="note">${hist}</p></div>`;
@@ -51,10 +51,10 @@ $("import").addEventListener("change", async (e) => {
     const data = JSON.parse(await f.text());
     const keys = Object.keys(data).filter((k) => k.startsWith("wt_") && typeof data[k] === "string");
     if (!keys.length) throw new Error("empty");
-    if (!confirm(`Restore ${keys.length} items from ${f.name}? Current data on this phone will be replaced.`)) return;
+    if (!confirm(L("Restore {n} items from {f}? Current data on this phone will be replaced.", { n: keys.length, f: f.name }))) return;
     for (const k of keys) localStorage.setItem(k, data[k]);
-    alert("Restored."); render();
-  } catch (err) { alert("This file is not a workouts copy."); }
+    alert(L("Restored.")); render();
+  } catch (err) { alert(L("This file is not a workouts copy.")); }
   e.target.value = "";
 });
 render();

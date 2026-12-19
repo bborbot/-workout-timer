@@ -19,7 +19,7 @@ const FADE = 0.25;         // плавность на стыках, с
 const MUSIC_UNDER_BEEP = 0.45;
 const MUSIC_CACHE = "wt-music-v3";
 
-const $ = (id) => document.getElementById(id);
+const $ = (id) => document.getElementById(id), L = window.L || ((s, v) => s);
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
@@ -41,7 +41,7 @@ if (Q.has("w")) {
 if (Q.get("n")) {
   const p = document.createElement("p"); p.className = "pnote big-note"; p.textContent = Q.get("n");
   $("title").after(p);
-  const b = document.querySelector("a.back"); b.href = "program.html"; b.textContent = "← my program";
+  const b = document.querySelector("a.back"); b.href = "program.html"; b.textContent = L("← my program");
 }
 const MAX_PARTS = 6;
 let schedule = [];         // [{kind:'lead'|'work'|'rest', t0, t1, round}]
@@ -60,12 +60,12 @@ function renderSettings() {
   document.querySelectorAll('[data-step="work"]').forEach((b) => { b.disabled = many; });
   $("nparts").textContent = settings.parts.length;
   $("parts").innerHTML = many ? settings.parts.map((v, i) =>
-    `<div class="row part"><span class="lbl">Part ${i + 1}</span><button data-part="${i}" data-dir="-1">−</button>` +
+    `<div class="row part"><span class="lbl">${L("Part {n}", { n: i + 1 })}</span><button data-part="${i}" data-dir="-1">−</button>` +
     `<span class="val">${fmt(v)}</span><button data-part="${i}" data-dir="1">+</button></div>`).join("") : "";
   $("rest").textContent = fmt(settings.rest);
-  $("total").textContent = settings.total + " min";
+  $("total").textContent = L("{n} min", { n: settings.total });
   const rounds = Math.floor(settings.total * 60 / (settings.work + settings.rest));
-  $("rounds").textContent = "≈ " + rounds + " rounds";
+  $("rounds").textContent = L("≈ {n} rounds", { n: rounds });
   store.set("wt_" + TYPE, { work: settings.work, rest: settings.rest, total: settings.total, parts: settings.parts });
 }
 function step(key, dir) {
@@ -249,7 +249,7 @@ function invalidate() {
   player.removeAttribute("src");
   session = null;
   $("save").hidden = true;
-  $("start").textContent = "Start";
+  $("start").textContent = L("Start");
   $("phase").textContent = "";
   $("clock").textContent = "";
   document.body.className = "";
@@ -259,7 +259,7 @@ async function start() {
   const btn = $("start");
   btn.disabled = true;
   try {
-    const blob = await render((p) => { btn.textContent = "Preparing… " + Math.round(p * 100) + "%"; });
+    const blob = await render((p) => { btn.textContent = L("Preparing… {p}%", { p: Math.round(p * 100) }); });
     audioUrl = URL.createObjectURL(blob);
     player.src = audioUrl;
     const a = $("save");
@@ -275,7 +275,7 @@ async function start() {
     await player.play();
   } catch (e) {
     if (e.name === "AbortError" && audioUrl) return;   // «Пауза» нажата раньше, чем звук успел пойти
-    $("phase").textContent = "Error: " + e.message;
+    $("phase").textContent = L("Error: {e}", { e: e.message });
     invalidate();
   } finally {
     btn.disabled = false;
@@ -299,13 +299,13 @@ function logSession(final) {
   } catch (e) {}
 }
 player.addEventListener("play", () => {
-  $("start").textContent = "Pause";
+  $("start").textContent = L("Pause");
   if (!session || player.currentTime < 1) session = { id: Date.now(), d: today() };
 });
-player.addEventListener("pause", () => { if (audioUrl && !player.ended) { $("start").textContent = "Resume"; logSession(false); } });
+player.addEventListener("pause", () => { if (audioUrl && !player.ended) { $("start").textContent = L("Resume"); logSession(false); } });
 player.addEventListener("ended", () => {
   logSession(true);
-  $("phase").textContent = "Done! Marked for today ✓"; $("start").textContent = "Again";
+  $("phase").textContent = L("Done! Marked for today ✓"); $("start").textContent = L("Again");
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden && !player.ended) logSession(false); });
 window.addEventListener("pagehide", () => { if (!player.ended) logSession(false); });
@@ -314,17 +314,18 @@ function tick() {
   if (audioUrl && schedule.length) {
     const t = player.currentTime;
     const seg = schedule.find((s) => t < s.t1) || schedule[schedule.length - 1];
-    const label = { lead: "Get ready", work: "WORK", rest: "Rest" }[seg.kind];
+    const label = L({ lead: "Get ready", work: "WORK", rest: "Rest" }[seg.kind]);
     let partEnd = seg.t1, part = "";
     if (seg.kind === "work" && seg.nparts > 1) {
       const k = seg.cuts.findIndex((c) => t < c);
       partEnd = k < 0 ? seg.t1 : seg.cuts[k];
-      part = ` · part ${(k < 0 ? seg.cuts.length : k) + 1}/${seg.nparts}`;
+      part = { k: (k < 0 ? seg.cuts.length : k) + 1, n: seg.nparts };
     }
-    $("phase").textContent = seg.round ? `${label}${part} · round ${seg.round}` : label;
+    const lp = part ? L("{a} · part {k}/{n}", { a: label, k: part.k, n: part.n }) : label;
+    $("phase").textContent = seg.round ? L("{a} · round {r}", { a: lp, r: seg.round }) : label;
     $("clock").textContent = fmt(partEnd - t);
     document.body.className = player.ended ? "" : seg.kind;
-    $("left").textContent = "left " + fmt(schedule[schedule.length - 1].t1 - t);
+    $("left").textContent = L("left {t}", { t: fmt(schedule[schedule.length - 1].t1 - t) });
   }
   requestAnimationFrame(tick);
 }
@@ -339,11 +340,11 @@ async function cacheAll() {
     const c = await caches.open(MUSIC_CACHE);
     for (const f of files) {
       if (!(await c.match(f))) await c.add(f);
-      b.textContent = `Saving music… ${++done}/${files.length}`;
+      b.textContent = L("Saving music… {a}/{b}", { a: ++done, b: files.length });
     }
-    b.textContent = "Music saved — works offline ✓";
+    b.textContent = L("Music saved — works offline ✓");
   } catch (e) {
-    b.textContent = "Could not save — internet needed";
+    b.textContent = L("Could not save — internet needed");
     b.disabled = false;
   }
 }
@@ -353,7 +354,7 @@ async function checkOffline() {
     const files = [...lib[TYPE], ...lib.relax].map((x) => x.file);
     let have = 0;
     for (const f of files) if (await c.match(f)) have++;
-    if (have === files.length) { $("offline").textContent = "Music saved — works offline ✓"; $("offline").disabled = true; }
+    if (have === files.length) { $("offline").textContent = L("Music saved — works offline ✓"); $("offline").disabled = true; }
   } catch (e) {}
 }
 $("offline").addEventListener("click", cacheAll);
@@ -380,7 +381,7 @@ async function loadMy() {
   } catch (e) {}
   for (const role of ["work", "rest"]) {
     const n = my[role].length;
-    $("my" + role + "n").textContent = n ? `my tracks: ${n}` : "built-in music";
+    $("my" + role + "n").textContent = n ? L("my tracks: {n}", { n }) : L("built-in music");
     $("clr" + role).hidden = !n;
   }
 }
@@ -392,11 +393,11 @@ async function addMy(role, files) {
       for (const f of files) tx.objectStore("tracks").add({ type: TYPE, role, name: f.name, blob: f });
       tx.oncomplete = ok; tx.onerror = () => bad(tx.error);
     });
-  } catch (e) { alert("Could not save tracks: " + e.message); }
+  } catch (e) { alert(L("Could not save tracks: {e}", { e: e.message })); }
   invalidate(); loadMy();
 }
 async function clearMy(role) {
-  if (!confirm("Remove my tracks and use built-in music?")) return;
+  if (!confirm(L("Remove my tracks and use built-in music?"))) return;
   try {
     const db = await idb();
     await new Promise((ok, bad) => {
@@ -413,8 +414,8 @@ for (const role of ["work", "rest"]) {
 }
 
 (async function init() {
-  document.title = PRESETS[TYPE].name;
-  $("title").textContent = PRESETS[TYPE].name;
+  document.title = L(PRESETS[TYPE].name);
+  $("title").textContent = L(PRESETS[TYPE].name);
   renderSettings();
   if ("serviceWorker" in navigator) { try { await navigator.serviceWorker.register("sw.js"); } catch (e) {} }
   lib = await (await fetch("music/library.json")).json();
