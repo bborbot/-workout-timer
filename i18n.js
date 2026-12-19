@@ -55,11 +55,11 @@
       "Вернуть работу / отдых / общее время всех таймеров к числам по умолчанию? Отметки и веса останутся.",
     "Stop the program? Marks and weights stay.": "Остановить программу? Отметки и веса останутся.",
     // недели
-    "Marathon": "Марафон", "Back-off": "Back-off", "Light": "Лёгкая",
+    "Marathon": "Марафон", "Back-off": "Back-off", "Strength base": "Силовая база", "Max strength": "Максимальная сила", "Light": "Лёгкая",
     "Volume. Strength days: 5 sets at 50 %. Saturday: long day, 5 exercises × 5 sets at 70 %.": "Объём. Силовые дни: 5 подходов по 50 %. Суббота — длинный день: 5 упражнений × 5 подходов по 70 %.",
-    "3 sets at 70 % of your technical max. Heavy, clean, full rest.": "3 подхода по 70 % технического максимума. Тяжело, чисто, полный отдых.",
+    "3 sets of 8–10 reps at 70 % of your technical max: muscle and strength endurance, the base for heavy weights.": "3 подхода по 8–10 повторов на 70 % технического максимума: мышцы и силовая выносливость, база для больших весов.",
     "Speed endurance: 30–40 % of the technical max, every set as fast as you can.": "Скоростная выносливость: 30–40 % технического максимума, каждый подход как можно быстрее.",
-    "Warm-up sets → technical max × 1 → −10 % × 2 → −10 % × 3. The hardest week.": "Разминочные подходы → технический максимум × 1 → −10 % × 2 → −10 % × 3. Самая тяжёлая неделя.",
+    "Back-off sets: warm-up sets → technical max × 1 → −10 % × 2 → −10 % × 3. The hardest week.": "Подходы back-off: разминочные → технический максимум × 1 → −10 % × 2 → −10 % × 3. Самая тяжёлая неделя.",
     "Recovery: 30–40 %, calm pace; everything about a third shorter, no outdoor legs.": "Восстановление: 30–40 %, спокойный темп; всё примерно на треть короче, без ног на улице.",
     // типы нагрузки
     "Raise the pulse, loosen the joints. Easy to moderate tempo, almost no rest — only to switch moves.": "Поднять пульс, размять суставы. Лёгкий или средний темп, отдыха почти нет — только перейти к следующему движению.",
@@ -153,8 +153,8 @@
     "The cycle repeats in this order. Any week type can be used several times. Changing the list shifts where you are in the cycle.":
       "Цикл повторяется в этом порядке. Любой вид недели можно ставить несколько раз. Изменение списка сдвигает текущее место в цикле.",
     "Return the default cycle of 5 weeks?": "Вернуть цикл по умолчанию из 5 недель?", "up": "выше", "down": "ниже", "remove": "убрать",
-    "A cycle of weeks starting on Sunday {d}. By default 5 weeks: Marathon → Strength → Speed → Back-off → Light, then again; you can change the weeks in the program settings. Mornings and evenings from the first day; every item is marked ✓ done or ✗ missed.":
-      "Цикл недель с воскресенья {d}. По умолчанию 5 недель: Марафон → Сила → Скорость → Back-off → Лёгкая, потом снова; недели можно поменять в настройках программы. Утро и вечер с первого дня; каждый пункт отмечается ✓ сделано или ✗ пропущено.",
+    "A cycle of weeks starting on Sunday {d}. By default 5 weeks: Marathon → Strength base → Speed → Max strength → Light, then again; you can change the weeks in the program settings. Mornings and evenings from the first day; every item is marked ✓ done or ✗ missed.":
+      "Цикл недель с воскресенья {d}. По умолчанию 5 недель: Марафон → Силовая база → Скорость → Максимальная сила → Лёгкая, потом снова; недели можно поменять в настройках программы. Утро и вечер с первого дня; каждый пункт отмечается ✓ сделано или ✗ пропущено.",
     "Cycle {c} · week {w}: {n}": "Цикл {c} · неделя {w}: {n}", "Cycle {c}": "Цикл {c}",
     "The program starts on {d}.": "Программа начинается {d}.", "{n} min": "{n} мин", "work {w} s · rest {r} s": "работа {w} с · отдых {r} с",
     "{d} done · {m} missed": "сделано {d} · пропущено {m}", " · {a} ahead": " · впереди {a}", " · {p} % of the past days": " · {p} % прошедших дней",

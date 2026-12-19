@@ -66,16 +66,16 @@ This is well above the WHO minimum — build up to it gradually over weeks. Log 
 ],
 
 "strength": [
-("What it is", """Lifting heavy loads with good technique. The load changes from week to week in a 5-week cycle: volume, strength, speed, a heavy back-off week and a light week — then the cycle starts again, a little heavier."""),
+("What it is", """Lifting heavy loads with good technique. The load changes from week to week in a 5-week cycle: volume, strength base, speed, max strength and a light week — then the cycle starts again, a little heavier."""),
 ("Author's preference — the week", """3 strength sessions a week, on Tuesday, Thursday and Saturday, each for different muscle groups:
 - Tuesday: *deadlift*, *overhead press*, *pull-ups*
 - Thursday: legs in machines (*leg press*, *hip thrust*, *leg curl*), *calf raises*, forearms and fingers
 - Saturday: *bench press*, *row to the waist*, *hack squat*"""),
 ("Author's preference — technical max", """All weights are counted from the **technical max**: not the heaviest weight you can lift once, but the heaviest you can lift with clean technique a few times."""),
 ("Author's preference — the 5-week cycle", """1. **Marathon** — 5 sets at 50%. Saturday is the long day: 5 exercises × 5 sets at 70%.
-2. **Strength** — 3 sets at 70%.
+2. **Strength base** — 3 sets of 8–10 reps at 70%: muscle and strength endurance.
 3. **Speed** — 3 sets at 30–40%, each set as fast as you can.
-4. **Back-off** — 2–3 light warm-up sets, then the technical max once, then 1–2 sets each 10% lighter and one rep more (90% × 2, 80% × 3).
+4. **Max strength** (back-off sets) — 2–3 light warm-up sets, then the technical max once, then 1–2 sets each 10% lighter and one rep more (90% × 2, 80% × 3).
 5. **Light** — 30–40%, calm.
 
 Keep the same weights through the whole cycle; add a little in the next one. The *My program* page shows the week and counts the weights."""),

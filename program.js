@@ -14,9 +14,9 @@
 
   const WEEKS = [
     { n: "Marathon", d: "Volume. Strength days: 5 sets at 50 %. Saturday: long day, 5 exercises × 5 sets at 70 %." },
-    { n: "Strength", d: "3 sets at 70 % of your technical max. Heavy, clean, full rest." },
+    { n: "Strength base", d: "3 sets of 8–10 reps at 70 % of your technical max: muscle and strength endurance, the base for heavy weights." },
     { n: "Speed", d: "Speed endurance: 30–40 % of the technical max, every set as fast as you can." },
-    { n: "Back-off", d: "Warm-up sets → technical max × 1 → −10 % × 2 → −10 % × 3. The hardest week." },
+    { n: "Max strength", d: "Back-off sets: warm-up sets → technical max × 1 → −10 % × 2 → −10 % × 3. The hardest week." },
     { n: "Light", d: "Recovery: 30–40 %, calm pace; everything about a third shorter, no outdoor legs." },
   ];
   const STAGES = ["", "Stage 1 of 3: mornings only", "Stage 2 of 3: + weights, animal moves, three evenings", "Stage 3 of 3: full program"];

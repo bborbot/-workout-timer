@@ -117,7 +117,7 @@ function render() {
   renderWeeks();
   $("start").value = (P.ls.get("wt_prog", null) || {}).start || DEFAULT_START;
   if (!P.active()) {
-    $("setup").innerHTML = `<div class="tday"><p>${L("A cycle of weeks starting on Sunday {d}. By default 5 weeks: Marathon → Strength → Speed → Back-off → Light, then again; you can change the weeks in the program settings. Mornings and evenings from the first day; every item is marked ✓ done or ✗ missed.", { d: DEFAULT_START.split("-").reverse().join(".") })}</p><button class="big" id="go">${L("Start the program")}</button></div>`;
+    $("setup").innerHTML = `<div class="tday"><p>${L("A cycle of weeks starting on Sunday {d}. By default 5 weeks: Marathon → Strength base → Speed → Max strength → Light, then again; you can change the weeks in the program settings. Mornings and evenings from the first day; every item is marked ✓ done or ✗ missed.", { d: DEFAULT_START.split("-").reverse().join(".") })}</p><button class="big" id="go">${L("Start the program")}</button></div>`;
     $("go").addEventListener("click", () => { P.ls.set("wt_prog", Object.assign(P.ls.get("wt_prog", null) || {}, { start: $("start").value || DEFAULT_START })); render(); });
     $("wkinfo").innerHTML = ""; $("plan").innerHTML = ""; $("summary").innerHTML = ""; return;
   }
