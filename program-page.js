@@ -6,6 +6,7 @@ const SD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const DEFAULT_START = "2026-12-20";
 let shift = 0;            // день относительно сегодня
 let wshift = null;        // неделя итога относительно текущей; null — по умолчанию
+let edit = false, editing = null;   // режим «изменить этот день» и пункт, открытый для правки
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const num = (x) => (window.LANG === "ru" ? String(x).replace(".", ",") : String(x));
@@ -19,7 +20,8 @@ function item(x, key, stt, isToday) {
   let ex = "";
   if (x.ex) {
     ex = '<ul class="exl">' + x.ex.map((id) => {
-      const w = P.weightFor(id, x.pct), e = P.EX[id];
+      const w = P.weightFor(id, x.pct), e = P.allEx()[id];
+      if (!e) return "";
       return `<li>${esc(L(e.n))} <small>(${esc(L(e.eq))})</small>${w ? ` — <b>${w.map(num).join(" / ")} ${L("kg")}</b>` : ""}</li>`;
     }).join("") + "</ul>";
   }
@@ -36,20 +38,118 @@ function item(x, key, stt, isToday) {
     <div class="ptyd" hidden>${esc(L(ty.d))}</div>${btn}</div>`;
 }
 
+// ---------- свой день: правка пунктов (19.12.2026) ----------
+function form(x, y) {
+  const o = x.o || {}, v = (a) => (a === undefined || a === null ? "" : a);
+  const tys = Object.entries(P.TYPES).map(([k, t]) => `<option value="${k}"${k === y.ty ? " selected" : ""}>${esc(L(t.n))}</option>`).join("");
+  let f = `<div class="eform" data-id="${x.id}" data-ty0="${y.ty}"${y.tm ? ` data-w="${y.tm[0]}" data-r="${y.tm[1]}" data-t="${y.tm[2]}"` : ""}>
+    <label>${L("Name")}<input id="f_title" value="${esc(v(o.title))}" placeholder="${esc(L(y.title))}"></label>
+    <label>${L("Type of load")}<select id="f_ty">${tys}</select></label>
+    <label>${L("What to do")}<textarea id="f_note" rows="3" placeholder="${esc(L(y.note))}">${esc(v(o.note))}</textarea></label>`;
+  if (y.tm) {
+    const tm = o.tm || [];
+    f += `<div class="erow3"><label>${L("Work, s")}<input id="f_w" type="number" inputmode="numeric" value="${v(tm[0])}" placeholder="${y.tm[0]}"></label>
+      <label>${L("Rest, s")}<input id="f_r" type="number" inputmode="numeric" value="${v(tm[1])}" placeholder="${y.tm[1]}"></label>
+      <label>${L("Total, min")}<input id="f_t" type="number" inputmode="numeric" value="${v(tm[2])}" placeholder="${y.tm[2]}"></label></div>`;
+  } else {
+    f += `<label>${L("Minutes")}<input id="f_min" type="number" inputmode="numeric" value="${v(o.min)}" placeholder="${y.min}"></label>`;
+  }
+  if (x.kind === "strength") {
+    const ex = (x.p && x.p.ex) || [];
+    f += `<p><b>${L("Exercises")}</b></p>` + Object.entries(P.allEx()).map(([id, e]) =>
+      `<label class="echk"><input type="checkbox" data-ex="${id}"${ex.includes(id) ? " checked" : ""}> ${esc(L(e.n))}</label>`).join("") +
+      `<label>${L("New exercise")}<input id="f_exn" placeholder="${esc(L("name"))}"></label>
+       <label>${L("Equipment")}<input id="f_exq" placeholder="${esc(L("barbell, machine, dumbbells…"))}"></label>`;
+  }
+  return f + `<button class="pbtn" data-e="save">${L("Save")}</button>
+    <button class="pbtn ghost" data-e="clear">${L("Back to the program’s text and numbers")}</button>
+    <button class="pbtn ghost" data-e="cancel">${L("Cancel")}</button></div>`;
+}
+function editView(d, W) {
+  const dow = d.getDay(), t = P.template(dow), shown = P.day(dow, W), byId = {};
+  for (const pk of ["m", "e"]) for (const y of shown[pk]) byId[y.id] = y;
+  const kinds = Object.entries(P.KINDS).map(([k, v]) => `<option value="${k}">${esc(L(v.n))}</option>`).join("");
+  const part = (pk, name) => `<h2>${L(name)}</h2>` + t[pk].map((x, i) => {
+    const y = byId[x.id], ty = y ? P.TYPES[y.ty] : null;
+    const head = y
+      ? `<div class="phead"><span class="ptype" style="background:${ty.c}">${L(ty.n)}</span><b>${esc(L(y.title))}</b><span class="pmin">${L("{n} min", { n: y.min })}</span></div>`
+      : `<div class="phead"><b>${esc(L(P.KINDS[x.kind] ? P.KINDS[x.kind].n : x.kind))}</b><span class="pmin">${L("not in this week")}</span></div>`;
+    const ctl = `<div class="erow"><button data-e="up" data-p="${pk}" data-i="${i}"${i ? "" : " disabled"} aria-label="up">↑</button>
+      <button data-e="down" data-p="${pk}" data-i="${i}"${i < t[pk].length - 1 ? "" : " disabled"} aria-label="down">↓</button>
+      <button data-e="del" data-p="${pk}" data-i="${i}" aria-label="remove">✕</button>
+      ${y ? `<button data-e="open" data-p="${pk}" data-i="${i}">✏️ ${L("Change")}</button>` : ""}</div>`;
+    return `<div class="pitem">${head}${ctl}${editing === x.id && y ? form(x, y) : ""}</div>`;
+  }).join("") + `<div class="row"><select id="add_${pk}">${kinds}</select><button class="eadd" data-e="add" data-p="${pk}">${L("+ Add")}</button></div>`;
+  return `<div class="tday"><b>${L("Changing: {d} (every week)", { d: L(DAYS[dow]) })}</b>
+    <p class="note">${L("Changes apply to this weekday in every week. The week of the cycle still sets how hard each item is. Empty fields keep the program’s text and numbers.")}</p></div>`
+    + part("m", "Morning") + part("e", "Evening")
+    + `<button class="sub" data-e="resetday">${L("Return this day to the default")}</button><button class="big" data-e="close">${L("Finish changing")}</button>`;
+}
+function editAct(b) {
+  const d = at(shift), dow = d.getDay(), t = P.template(dow), pk = b.dataset.p, i = Number(b.dataset.i), a = b.dataset.e;
+  if (a === "edit") { edit = true; editing = null; renderDay(); return; }
+  if (a === "close") { edit = false; editing = null; render(); return; }
+  if (a === "cancel") { editing = null; renderDay(); return; }
+  if (a === "open") { editing = t[pk][i].id; renderDay(); return; }
+  if (a === "resetday") {
+    if (confirm(L("Return this day to the default program?"))) { P.saveTemplate(dow, null); editing = null; renderDay(); }
+    return;
+  }
+  if (a === "up" && i > 0) [t[pk][i - 1], t[pk][i]] = [t[pk][i], t[pk][i - 1]];
+  else if (a === "down" && i < t[pk].length - 1) [t[pk][i + 1], t[pk][i]] = [t[pk][i], t[pk][i + 1]];
+  else if (a === "del") { if (!confirm(L("Remove this item from every {d}?", { d: L(DAYS[dow]) }))) return; t[pk].splice(i, 1); }
+  else if (a === "add") {
+    const kind = $("add_" + pk).value, id = "x" + Date.now().toString(36);
+    t[pk].push({ id, kind, p: kind === "strength" ? { ex: [] } : {} }); editing = id;
+  } else if (a === "save" || a === "clear") {
+    const fm = b.closest(".eform"), x = t.m.concat(t.e).find((z) => z.id === fm.dataset.id);
+    if (!x) return;
+    if (a === "clear") delete x.o;
+    else {
+      const val = (id) => { const el = fm.querySelector("#" + id); return el ? el.value.trim() : ""; };
+      const n = (id) => { const q = parseInt(val(id), 10); return Number.isFinite(q) && q > 0 ? q : null; };
+      const o = {};
+      if (val("f_title")) o.title = val("f_title");
+      if (val("f_note")) o.note = val("f_note");
+      if (val("f_ty") && val("f_ty") !== fm.dataset.ty0) o.ty = val("f_ty"); else if (x.o && x.o.ty) o.ty = x.o.ty;
+      if (fm.querySelector("#f_w")) {
+        const w = n("f_w"), r = n("f_r"), tt = n("f_t");
+        if (w || r || tt) o.tm = [Math.min(600, Math.max(5, w || +fm.dataset.w)), Math.min(600, Math.max(5, r || +fm.dataset.r)), Math.min(60, tt || +fm.dataset.t)];
+      } else if (n("f_min")) o.min = Math.min(600, n("f_min"));
+      if (Object.keys(o).length) x.o = o; else delete x.o;
+      if (x.kind === "strength") {
+        const ex = [...fm.querySelectorAll("[data-ex]")].filter((c) => c.checked).map((c) => c.dataset.ex);
+        if (val("f_exn")) {
+          const id = "u" + Date.now().toString(36), all = P.ls.get("wt_ex", {});
+          all[id] = { n: val("f_exn"), eq: val("f_exq") || "—" }; P.ls.set("wt_ex", all); ex.push(id);
+        }
+        x.p = Object.assign({}, x.p, { ex });
+      }
+    }
+    editing = null;
+  }
+  P.saveTemplate(dow, t); renderDay();
+}
+
 function renderDay() {
   const d = at(shift), key = P.ymd(d), isToday = shift === 0, p = P.plan(d);
   const dn = L(DAYS[d.getDay()]) + " " + dm(d);
   $("dname").textContent = isToday ? L("{a} · today", { a: dn }) : dn;
+  const editBtn = `<button class="sub" data-e="edit">✏️ ${L(P.isCustom(d.getDay()) ? "Change this day (already changed)" : "Change this day")}</button>`;
+  if (edit) { $("plan").innerHTML = editView(d, p ? p.st.week : 1); if (!p) $("wkinfo").innerHTML = ""; else renderWkinfo(p); return; }
   if (!p) {
     const st = P.state(d);
-    $("wkinfo").innerHTML = `<p class="note">${esc(L("The program starts on {d}.", { d: st ? st.start.split("-").reverse().join(".") : "" }))}</p>`; $("plan").innerHTML = ""; return;
+    $("wkinfo").innerHTML = `<p class="note">${esc(L("The program starts on {d}.", { d: st ? st.start.split("-").reverse().join(".") : "" }))}</p>`; $("plan").innerHTML = editBtn; return;
   }
-  const W = P.WEEKS[p.st.week - 1];
-  $("wkinfo").innerHTML = `<div class="tday"><b>${L("Cycle {c} · week {w} of {t}: {n}", { c: p.st.cycle, w: p.st.pos, t: p.st.len, n: L(W.n) })}</b><p class="note">${esc(L(W.d))}</p></div>`;
+  renderWkinfo(p);
   const done = P.doneSet(), past = key < P.ymd(new Date());
   const stt = (x) => done.has(key + "|" + x.slot) ? "done" : past ? "missed" : "ahead";
   const part = (name, xs) => `<h2>${L(name)}</h2>` + xs.map((x) => item(x, key, stt(x), isToday)).join("");
-  $("plan").innerHTML = part("Morning", p.m) + (p.e.length ? part("Evening", p.e) : "");
+  $("plan").innerHTML = part("Morning", p.m) + (p.e.length ? part("Evening", p.e) : "") + editBtn;
+}
+function renderWkinfo(p) {
+  const W = P.WEEKS[p.st.week - 1];
+  $("wkinfo").innerHTML = `<div class="tday"><b>${L("Cycle {c} · week {w} of {t}: {n}", { c: p.st.cycle, w: p.st.pos, t: p.st.len, n: L(W.n) })}</b><p class="note">${esc(L(W.d))}</p></div>`;
 }
 
 // Таблица недели: по дням утро и вечер, у каждого пункта ✓ / ✗ / ·; итог недели и цикла.
@@ -126,7 +226,9 @@ function render() {
 }
 
 $("plan").addEventListener("click", (e) => {
-  const t = e.target.closest(".ptype");
+  const eb = e.target.closest("button[data-e]");
+  if (eb) { editAct(eb); return; }
+  const t = e.target.closest("button.ptype");
   if (t) { const d = t.closest(".pitem").querySelector(".ptyd"); d.hidden = !d.hidden; return; }
   const b = e.target.closest("button[data-mark]");
   if (b) {
@@ -141,8 +243,11 @@ $("plan").addEventListener("click", (e) => {
     P.ls.set("wt_log", P.ls.get("wt_log", []).filter((x) => !(x.d === u.dataset.d && x.p === u.dataset.undo))); render();
   }
 });
-$("prev").addEventListener("click", () => { shift--; renderDay(); });
-$("next").addEventListener("click", () => { shift++; renderDay(); });
+$("prev").addEventListener("click", () => { shift--; editing = null; renderDay(); });
+$("next").addEventListener("click", () => { shift++; editing = null; renderDay(); });
+$("resetall").addEventListener("click", () => {
+  if (confirm(L("Return the whole week to the default program? Your own exercises and weights stay."))) { localStorage.removeItem("wt_tpl"); render(); }
+});
 $("save").addEventListener("click", () => {
   const v = $("start").value; if (!v) return;
   if (new Date(v + "T12:00").getDay() !== 0 && !confirm(L("This date is not a Sunday. Save anyway?"))) return;

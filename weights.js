@@ -9,7 +9,7 @@ const num = (v) => { const x = parseFloat(String(v).replace(",", ".")); return N
 function render() {
   $("bar").value = P.ls.get("wt_bar", 20);
   const w = W();
-  $("list").innerHTML = Object.entries(P.EX).map(([id, e]) => {
+  $("list").innerHTML = Object.entries(P.allEx()).map(([id, e]) => {
     const r = w[id] || {}, last = (r.log || []).slice(-3).reverse();
     const hist = last.length ? last.map((x) => `${x.d.slice(8)}.${x.d.slice(5, 7)}: <b>${window.LANG === "ru" ? String(x.kg).replace(".", ",") : x.kg} ${L("kg")}</b>`).join(" · ") : L("no entries yet");
     return `<div class="slot" data-id="${id}"><h3>${esc(L(e.n))} <small class="note">${esc(L(e.eq))}</small></h3>

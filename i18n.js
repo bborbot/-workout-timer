@@ -112,6 +112,23 @@
     "Slow, long flows.": "Медленные длинные связки.", "Holds: bear, crab, ape — hold the position.": "Удержания: медведь, краб, обезьяна — держать позу.",
     "Fast. At least half on the legs: deer, horse, frog jumps.": "Быстро. Хотя бы половина — на ноги: олень, лошадь, лягушачьи прыжки.",
     "Mobility only, no effort.": "Только подвижность, без усилия.", "Easy flows.": "Лёгкие связки.",
+    // свой день
+    "Change": "Изменить", "+ Add": "+ Добавить", "Change this day": "Изменить этот день", "Change this day (already changed)": "Изменить этот день (уже изменён)",
+    "Changing: {d} (every week)": "Меняю: {d} (каждую неделю)",
+    "Changes apply to this weekday in every week. The week of the cycle still sets how hard each item is. Empty fields keep the program’s text and numbers.":
+      "Изменения действуют на этот день недели каждую неделю. Насколько тяжело — по-прежнему задаёт неделя цикла. Пустые поля — текст и числа программы.",
+    "Return this day to the default": "Вернуть этот день по умолчанию", "Finish changing": "Закончить изменения",
+    "Name": "Название", "Type of load": "Тип нагрузки", "What to do": "Что делать", "Work, s": "Работа, с", "Rest, s": "Отдых, с",
+    "Total, min": "Всего, мин", "Minutes": "Минуты", "Exercises": "Упражнения", "New exercise": "Новое упражнение", "name": "название",
+    "Equipment": "Снаряд", "barbell, machine, dumbbells…": "штанга, станок, гантели…", "Save": "Сохранить",
+    "Back to the program’s text and numbers": "Вернуть текст и числа программы", "Cancel": "Отмена", "not in this week": "не в эту неделю",
+    "Return this day to the default program?": "Вернуть этот день к программе по умолчанию?",
+    "Remove this item from every {d}?": "Убрать этот пункт — {d}, каждую неделю?",
+    "Return the whole week to the default program": "Вернуть всю неделю к программе по умолчанию",
+    "Return the whole week to the default program? Your own exercises and weights stay.": "Вернуть всю неделю к программе по умолчанию? Свои упражнения и веса останутся.",
+    "Weights circuit (Power in the speed week)": "Круг с весом (в скоростную неделю — взрыв)", "Strength (gym)": "Силовая (зал)",
+    "Own item": "Свой пункт", "Own item without a timer (walk, pool…)": "Свой пункт без таймера (прогулка, бассейн…)",
+    "My exercise": "Моё упражнение", "My activity": "Моё занятие",
     // ---------- веса ----------
     "Weights": "Веса", "Technical max": "Технический максимум",
     "— the heaviest weight you can lift with clean technique a few times. The program counts today’s weights from it.":

@@ -35,7 +35,7 @@ function plan() {
 function renderProgToday(box) {
   const now = new Date(), st = PR.state(now);
   if (!st || st.before) { box.innerHTML = `<div class="tday tmini"><div>${L("My program · starts {d}", { d: st ? st.start.split("-").reverse().join(".") : "" })}</div><a class="mk" href="program.html">${L("open")}</a></div>`; return; }
-  const p = PR.plan(now), ds = PR.doneSet();
+  const p = PR.plan(now), ds = PR.doneSet();   // пункты дня с постоянным id (slot)
   const chip = (x) => { const done = ds.has(ymd(now) + "|" + x.slot);
     return `<a class="chip${done ? " done" : ""}" style="background:${PR.TYPES[x.ty].c}" href="program.html">${done ? "✓ " : ""}${L(x.title)}</a>`; };
   const line = (n, xs) => xs.length ? `<div class="tslot"><span class="tsn">${L(n)}</span><span class="chips">${xs.map(chip).join("")}</span></div>` : "";

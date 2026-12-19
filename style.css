@@ -168,3 +168,15 @@ html[lang="ru"] .l-en { display:none; } html:not([lang="ru"]) .l-ru { display:no
 .wrow { display:flex; align-items:center; gap:6px; margin:4px 0; } .wrow span { flex:1; font-size:17px; }
 .wrow button, #addbtn { padding:6px 12px; font-size:17px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--fg); }
 .wrow button:disabled { opacity:.35; } #addw { font-size:17px; padding:6px; border-radius:8px; margin-right:6px; }
+
+/* свой день (19.12.2026) */
+.erow { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+.erow button, .eadd { padding:6px 12px; font-size:16px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--fg); }
+.erow button:disabled { opacity:.35; }
+.eform { margin-top:8px; border-top:1px solid var(--line); padding-top:8px; }
+.eform label { display:block; font-size:15px; color:var(--muted); margin:6px 0; }
+.eform input:not([type=checkbox]), .eform select, .eform textarea { display:block; width:100%; box-sizing:border-box; font-size:17px; padding:6px;
+  border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); margin-top:2px; }
+.erow3 { display:flex; gap:8px; } .erow3 label { flex:1; }
+.eform label.echk { display:inline-block; margin:3px 10px 3px 0; color:var(--fg); }
+select[id^=add_] { font-size:16px; padding:6px; border-radius:8px; margin-right:6px; max-width:65%; }

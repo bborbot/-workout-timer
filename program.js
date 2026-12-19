@@ -1,5 +1,5 @@
-// Программа Бориса (19.12.2026): цикл из 5 недель, неделя с воскресенья, ввод по циклам (этап 1–3).
-// Хранится в телефоне: wt_prog = {start:"ГГГГ-ММ-ДД", hold:N}; веса — wt_weights (weights.js).
+// Программа (19.12.2026): цикл недель с воскресенья; неделя Бориса — образец, каждый день можно собрать свой.
+// Хранится в телефоне: wt_prog = {start, weeks}, wt_tpl — свои дни, wt_ex — свои упражнения, веса — wt_weights.
 // Каждый пункт: k — ключ таймера и отметки, ty — тип нагрузки (силовая, выносливость…), tm — [работа с, отдых с, всего мин].
 "use strict";
 (function () {
@@ -19,7 +19,6 @@
     { n: "Max strength", d: "Back-off sets: warm-up sets → technical max × 1 → −10 % × 2 → −10 % × 3. The hardest week." },
     { n: "Light", d: "Recovery: 30–40 %, calm pace; everything about a third shorter, no outdoor legs." },
   ];
-  const STAGES = ["", "Stage 1 of 3: mornings only", "Stage 2 of 3: + weights, animal moves, three evenings", "Stage 3 of 3: full program"];
 
   // Тип нагрузки: что значит и в каком темпе (оператор 19.12: «чтобы я понимал, что я делаю»).
   const TYPES = {
@@ -63,118 +62,131 @@
     // Недели цикла настраиваются (оператор 19.12.2026): wt_prog.weeks — виды недель по порядку (1–5, повторы можно).
     const weeks = weeksOf(st), len = weeks.length;
     const wi = Math.floor(days / 7), cycle = Math.floor(wi / len) + 1, pos = wi % len + 1, week = weeks[pos - 1];
-    // Оператор 19.12.2026: с первого дня полная программа (утро и вечер), этапы не применяются —
-    // что не сделано, видно по отметкам. Ветки stage 1–2 в day() оставлены на случай возврата.
-    return { start: st.start, wi, cycle, week, pos, len, weeks, stage: 3, dow: date.getDay() };
+    // Оператор 19.12.2026: с первого дня полная программа (утро и вечер), этапов нет — что не сделано, видно по отметкам.
+    return { start: st.start, wi, cycle, week, pos, len, weeks, dow: date.getDay() };
   }
 
   const it = (k, ty, title, tm, note, extra) => Object.assign({ k, ty, title, tm, min: tm ? tm[2] : 0, note: note || "" }, extra || {});
   const shorter = (x, week) => (week === 5 ? Math.max(5, Math.round(x * 2 / 3)) : x);
+  // Тип нагрузки → таймер, в котором пункт играется и отмечается (для своих пунктов).
+  const TKEY = { warmup: "warmup", endurance: "bag", strength: "strength", power: "jumps", speed: "speed",
+                 coord: "animal", technique: "animal", mobility: "stretch", recovery: "stretch" };
 
-  // День программы: dow 0 = воскресенье … 6 = суббота.
-  function day(dow, week, stage) {
-    const W = week, m = [], e = [], LIGHT = W === 5;
-    const T = (w, r, t) => [w, r, shorter(t, W)];
-    const warm = () => it("warmup", "warmup", "Warm-up", [60, 20, 8], "3–4 moves: joint circles, rope flow, stick or nothing, squats, dynamic stretch.");
-    const pool = (min) => it("bag", LIGHT ? "recovery" : "endurance", "Pool", null, "Swim at an easy steady pace.", { min, manual: true });
-
-    // ---------- утро ----------
-    m.push(warm());
-    const reactDrib = W === 3 && (dow === 1 || dow === 5) ? " Part of it: reaction drills with the ball (react to a signal, change hands)." : "";
-    const DRIB = [null,
-      it("animal", "endurance", "Basketball dribbling", T(180, 30, 20), "Non-stop, medium pace, 3-minute stretches."),
-      it("animal", "strength", "Basketball dribbling", T(60, 30, 20), "1.5 kg ball: low and slow, max 5 min in a row; then the normal ball."),
-      it("animal", "speed", "Basketball dribbling", T(30, 30, 20), "Normal ball: 30 s as fast as you can / 30 s easy." + reactDrib),
-      it("animal", "technique", "Basketball dribbling", T(120, 30, 20), "Technique, calm: hitting the ball cleanly."),
-      it("animal", "recovery", "Basketball dribbling", T(120, 20, 20), "Calm, for pleasure."),
-    ];
-    m.push(DRIB[W]);
-    if (dow === 0 || dow === 3) {
-      m.push(it("bag", "endurance", "Long walk", null, "4–5 hours, steady pace.", { min: 270, manual: true }));
-      m.push(pool(30));
-    } else if (dow === 1 || dow === 5) {
-      if (stage >= 2) {
-        const CIRC = [null,
-          it("bag", "endurance", "Weights circuit", T(90, 60, 13), "5 rounds: 4–5 moves × 4 reps each, then rest. Light dumbbells 3–5 kg or band."),
-          it("strength", "strength", "Weights circuit", T(90, 90, 12), "4 rounds × 4 reps of 4–5 moves. Kettlebell 16–20 kg."),
-          it("jumps", "power", "Power: jumps & throws", T(20, 40, 15), "Jumps with the band, kettlebell swings or snatches, 1.5 kg ball throws. Every rep as fast as you can."),
-          it("strength", "strength", "Weights circuit", T(60, 120, 9), "2–3 rounds × 2–3 reps, heavy kettlebell."),
-          it("bag", "recovery", "Weights circuit", T(90, 90, 9), "2 rounds, light."),
-        ];
-        m.push(CIRC[W]);
-        m.push(animalOf(W, T));
-      }
-      m.push(pool(20));
-    } else {   // вт, чт, сб — силовая в зале
-      const sat = dow === 6, marSat = sat && W === 1;
-      const ST = [null,
-        marSat ? it("strength", "strength", "Strength: long day", [40, 120, 60], (stage === 1 ? "4" : "5") + " sets × 5 exercises at 70 %: the three below + 2 of your choice.")
-               : it("strength", "endurance", "Strength", T(40, 75, 30), "5 sets at 50 %."),
-        it("strength", "strength", "Strength", T(40, 120, 30), "3 sets at 70 %."),
-        it("strength", "speed", "Strength", T(30, 60, 25), "3 sets at 30–40 %, each set as fast as you can."),
-        it("strength", "strength", "Strength: back-off", T(30, 180, 40), "Warm-up sets (rest ~1 min) → technical max × 1 (rest 3–4 min) → −10 % × 2 → −10 % × 3 (rest ~2 min)."),
-        it("strength", "recovery", "Strength", T(40, 90, 30), "2–3 sets at 30–40 %, calm."),
-      ];
-      const s = ST[W]; s.ex = DAYEX[dow]; s.pct = marSat ? [0.7] : PCT[W];
-      m.push(s);
-      m.push(pool(20));
-    }
-
-    // ---------- вечер ----------
-    const steps = () => W === 3 && dow === 1
-      ? it("speed", "speed", "Reaction", T(10, 50, 10), "Instead of the footwork: tennis ball, slips, reaction to a signal.")
-      : it("speed", "technique", "Boxing footwork", T(60, 30, 10), "Boxing steps, calm: step-drag (forward, back, sideways), L-step, pivot, switch step, cross step.");
-    const bagW = () => [null,
-      it("bag", "endurance", "Heavy bag", T(180, 60, 10), "3-minute rounds, medium pace."),
-      it("jumps", "power", "Heavy bag", T(20, 40, 10), "About 10 punches per round, each at full power."),
-      it("speed", "speed", "Heavy bag", T(20, 40, 10), "As many fast, light punches as you can. Or shadow boxing with the band."),
-      it("bag", "technique", "Heavy bag", T(120, 60, 10), "Technique only."),
-      it("bag", "recovery", "Heavy bag", T(120, 60, 10), "Easy."),
-    ][W];
-    const lightBag = (min, note) => it("bag", "recovery", "Light boxing", T(120, 60, min), note);
-    const stretch = (min) => it("stretch", "mobility", "Dynamic stretching", T(45, 15, min || 15), "Animal-style stretches and dynamic moves.");
-    const reaction = () => it("speed", "speed", "Speed & reaction", W === 3 ? T(10, 50, 20) : T(20, 40, 20),
-      "No gym tonight: agility ladder, tennis ball, shadow boxing with the band.");
-    const epool = () => pool(35);
-
-    if (stage === 2 && (dow === 1 || dow === 3 || dow === 5)) {
-      e.push(warm());
-      if (dow === 5) e.push(reaction()); else { e.push(dow === 3 ? lightBag(10, "Light, relaxed.") : bagW()); e.push(steps()); }
-      e.push(stretch());
-    } else if (stage === 3) {
-      e.push(warm());
-      if (dow === 0 || dow === 3) {
-        e.push(lightBag(10, "Light, relaxed.")); e.push(steps()); e.push(stretch()); e.push(pool(30));
-      } else if (dow === 1) {
-        e.push(bagW()); e.push(steps());
-        if (!LIGHT) e.push(it("jumps", "power", "Legs outside", T(40, 20, 20), "Leg swings, lunges, jumps onto the kerb, step-ups. Your choice how hard."));
-        e.push(animalOf(W, T)); e.push(stretch(10)); e.push(epool());
-      } else if (dow === 2) {
-        e.push(bagW()); e.push(steps()); e.push(animalOf(W, T)); e.push(stretch(10)); e.push(epool());
-      } else if (dow === 4 || dow === 6) {
-        e.push(lightBag(15, "No lunges, no sprints — legs were loaded this morning.")); e.push(stretch()); e.push(epool());
-      } else if (dow === 5) {
-        e.push(reaction()); e.push(animalOf(W, T)); e.push(stretch(10)); e.push(epool());
-      }
-    }
-    return { m, e };
-  }
-  function animalOf(W, T) {
-    return [null,
+  // Виды пунктов (19.12.2026, чтобы каждый мог собрать свой день): вид знает, как он меняется по неделям цикла.
+  // make(W — вид недели 1–5, T — числа таймера с укорочением в лёгкую неделю, dow, p — параметры пункта).
+  const KINDS = {
+    warmup: { n: "Warm-up", make: () => it("warmup", "warmup", "Warm-up", [60, 20, 8], "3–4 moves: joint circles, rope flow, stick or nothing, squats, dynamic stretch.") },
+    dribbling: { n: "Basketball dribbling", make: (W, T, dow) => {
+      const react = W === 3 && (dow === 1 || dow === 5) ? " Part of it: reaction drills with the ball (react to a signal, change hands)." : "";
+      return [null,
+        it("animal", "endurance", "Basketball dribbling", T(180, 30, 20), "Non-stop, medium pace, 3-minute stretches."),
+        it("animal", "strength", "Basketball dribbling", T(60, 30, 20), "1.5 kg ball: low and slow, max 5 min in a row; then the normal ball."),
+        it("animal", "speed", "Basketball dribbling", T(30, 30, 20), "Normal ball: 30 s as fast as you can / 30 s easy." + react),
+        it("animal", "technique", "Basketball dribbling", T(120, 30, 20), "Technique, calm: hitting the ball cleanly."),
+        it("animal", "recovery", "Basketball dribbling", T(120, 20, 20), "Calm, for pleasure."),
+      ][W]; } },
+    walk: { n: "Long walk", make: () => it("bag", "endurance", "Long walk", null, "4–5 hours, steady pace.", { min: 270, manual: true }) },
+    pool: { n: "Pool", make: (W, T, dow, p) => it("bag", W === 5 ? "recovery" : "endurance", "Pool", null, "Swim at an easy steady pace.", { min: p.min || 30, manual: true }) },
+    circuit: { n: "Weights circuit (Power in the speed week)", make: (W, T) => [null,
+      it("bag", "endurance", "Weights circuit", T(90, 60, 13), "5 rounds: 4–5 moves × 4 reps each, then rest. Light dumbbells 3–5 kg or band."),
+      it("strength", "strength", "Weights circuit", T(90, 90, 12), "4 rounds × 4 reps of 4–5 moves. Kettlebell 16–20 kg."),
+      it("jumps", "power", "Power: jumps & throws", T(20, 40, 15), "Jumps with the band, kettlebell swings or snatches, 1.5 kg ball throws. Every rep as fast as you can."),
+      it("strength", "strength", "Weights circuit", T(60, 120, 9), "2–3 rounds × 2–3 reps, heavy kettlebell."),
+      it("bag", "recovery", "Weights circuit", T(90, 90, 9), "2 rounds, light."),
+    ][W] },
+    animal: { n: "Animal moves", make: (W, T) => [null,
       it("animal", "endurance", "Animal moves", T(60, 15, 15), "Slow, long flows."),
       it("animal", "strength", "Animal moves", T(30, 30, 15), "Holds: bear, crab, ape — hold the position."),
       it("animal", "speed", "Animal moves", T(20, 40, 15), "Fast. At least half on the legs: deer, horse, frog jumps."),
       it("animal", "mobility", "Animal moves", T(45, 15, 15), "Mobility only, no effort."),
       it("animal", "recovery", "Animal moves", T(45, 15, 10), "Easy flows."),
-    ][W];
+    ][W] },
+    strength: { n: "Strength (gym)", make: (W, T, dow, p) => {
+      const longDay = !!p.long && W === 1;
+      const s = [null,
+        longDay ? it("strength", "strength", "Strength: long day", [40, 120, 60], "5 sets × 5 exercises at 70 %: the three below + 2 of your choice.")
+                : it("strength", "endurance", "Strength", T(40, 75, 30), "5 sets at 50 %."),
+        it("strength", "strength", "Strength", T(40, 120, 30), "3 sets at 70 %."),
+        it("strength", "speed", "Strength", T(30, 60, 25), "3 sets at 30–40 %, each set as fast as you can."),
+        it("strength", "strength", "Strength: back-off", T(30, 180, 40), "Warm-up sets (rest ~1 min) → technical max × 1 (rest 3–4 min) → −10 % × 2 → −10 % × 3 (rest ~2 min)."),
+        it("strength", "recovery", "Strength", T(40, 90, 30), "2–3 sets at 30–40 %, calm."),
+      ][W];
+      s.ex = (p.ex || []).slice(); s.pct = longDay ? [0.7] : PCT[W];
+      return s; } },
+    bag: { n: "Heavy bag", make: (W, T) => [null,
+      it("bag", "endurance", "Heavy bag", T(180, 60, 10), "3-minute rounds, medium pace."),
+      it("jumps", "power", "Heavy bag", T(20, 40, 10), "About 10 punches per round, each at full power."),
+      it("speed", "speed", "Heavy bag", T(20, 40, 10), "As many fast, light punches as you can. Or shadow boxing with the band."),
+      it("bag", "technique", "Heavy bag", T(120, 60, 10), "Technique only."),
+      it("bag", "recovery", "Heavy bag", T(120, 60, 10), "Easy."),
+    ][W] },
+    lightbag: { n: "Light boxing", make: (W, T, dow, p) => it("bag", "recovery", "Light boxing", T(120, 60, p.min || 10), p.note || "Light, relaxed.") },
+    steps: { n: "Boxing footwork", make: (W, T, dow) => W === 3 && dow === 1
+      ? it("speed", "speed", "Reaction", T(10, 50, 10), "Instead of the footwork: tennis ball, slips, reaction to a signal.")
+      : it("speed", "technique", "Boxing footwork", T(60, 30, 10), "Boxing steps, calm: step-drag (forward, back, sideways), L-step, pivot, switch step, cross step.") },
+    reaction: { n: "Speed & reaction", make: (W, T) => it("speed", "speed", "Speed & reaction", W === 3 ? T(10, 50, 20) : T(20, 40, 20),
+      "No gym tonight: agility ladder, tennis ball, shadow boxing with the band.") },
+    legs: { n: "Legs outside", make: (W, T) => W === 5 ? null
+      : it("jumps", "power", "Legs outside", T(40, 20, 20), "Leg swings, lunges, jumps onto the kerb, step-ups. Your choice how hard.") },
+    stretch: { n: "Dynamic stretching", make: (W, T, dow, p) => it("stretch", "mobility", "Dynamic stretching", T(45, 15, p.min || 15), "Animal-style stretches and dynamic moves.") },
+    custom: { n: "Own item", make: (W, T, dow, p) => it(TKEY[p.ty] || "bag", p.ty || "endurance", "My exercise", T(40, 20, 15), "") },
+    custommin: { n: "Own item without a timer (walk, pool…)", make: (W, T, dow, p) => it(TKEY[p.ty] || "bag", p.ty || "endurance", "My activity", null, "", { min: 30, manual: true }) },
+  };
+
+  // Неделя по умолчанию — неделя Бориса. id пункта постоянный: по нему держится отметка ✓.
+  const D = (kind, p) => ({ kind, p: p || {} });
+  function defaultDay(dow) {
+    const m = [D("warmup"), D("dribbling")], e = [D("warmup")];
+    if (dow === 0 || dow === 3) m.push(D("walk"), D("pool", { min: 30 }));
+    else if (dow === 1 || dow === 5) m.push(D("circuit"), D("animal"), D("pool", { min: 20 }));
+    else m.push(D("strength", { ex: DAYEX[dow], long: dow === 6 }), D("pool", { min: 20 }));
+    if (dow === 0 || dow === 3) e.push(D("lightbag", { min: 10 }), D("steps"), D("stretch", { min: 15 }), D("pool", { min: 30 }));
+    else if (dow === 1) e.push(D("bag"), D("steps"), D("legs"), D("animal"), D("stretch", { min: 10 }), D("pool", { min: 35 }));
+    else if (dow === 2) e.push(D("bag"), D("steps"), D("animal"), D("stretch", { min: 10 }), D("pool", { min: 35 }));
+    else if (dow === 4 || dow === 6) e.push(D("lightbag", { min: 15, note: "No lunges, no sprints — legs were loaded this morning." }), D("stretch", { min: 15 }), D("pool", { min: 35 }));
+    else e.push(D("reaction"), D("animal"), D("stretch", { min: 10 }), D("pool", { min: 35 }));
+    m.forEach((x, i) => { x.id = "m" + i; }); e.forEach((x, i) => { x.id = "e" + i; });
+    return { m, e };
   }
+  // Свой день: wt_tpl = {dow: {m: [...], e: [...]}}; o — что человек поменял (название, тип, подсказка, числа).
+  function template(dow) {
+    const u = ls.get("wt_tpl", {})[dow];
+    return u && Array.isArray(u.m) && Array.isArray(u.e) ? JSON.parse(JSON.stringify(u)) : defaultDay(dow);
+  }
+  function saveTemplate(dow, t) {
+    const all = ls.get("wt_tpl", {});
+    if (t === null) delete all[dow]; else all[dow] = t;
+    ls.set("wt_tpl", all);
+  }
+  const isCustom = (dow) => !!ls.get("wt_tpl", {})[dow];
+  function applyO(y, o, W) {
+    if (!o) return y;
+    if (o.title) y.title = o.title;
+    if (o.note) y.note = o.note;
+    if (o.ty && TYPES[o.ty]) y.ty = o.ty;
+    if (Array.isArray(o.tm) && y.tm) { y.tm = [o.tm[0], o.tm[1], shorter(o.tm[2], W)]; y.min = y.tm[2]; }
+    if (o.min && !y.tm) y.min = o.min;
+    return y;
+  }
+  // День программы: dow 0 = воскресенье … 6 = суббота; W — вид недели цикла.
+  function day(dow, W) {
+    const T = (w, r, t) => [w, r, shorter(t, W)], t = template(dow), out = { m: [], e: [] };
+    for (const part of ["m", "e"]) for (const x of t[part]) {
+      const K = KINDS[x.kind]; if (!K) continue;
+      const y = K.make(W, T, dow, x.p || {}); if (!y) continue;
+      applyO(y, x.o, W); y.id = y.slot = x.id; y.kind = x.kind; y.part = part;
+      out[part].push(y);
+    }
+    return out;
+  }
+  // Упражнения: встроенные + свои (wt_ex = {id: {n, eq}}).
+  const allEx = () => Object.assign({}, EX, ls.get("wt_ex", {}));
 
   // План на дату: пункты с местом в дне (slot: m0, m1 … e0 …) — по нему ставится отметка.
   function plan(date) {
     const st = state(date);
     if (!st || st.before) return null;
-    const p = day(date.getDay(), st.week, st.stage);
-    p.m.forEach((x, i) => { x.slot = "m" + i; }); p.e.forEach((x, i) => { x.slot = "e" + i; });
+    const p = day(date.getDay(), st.week);
     return { st, m: p.m, e: p.e, all: [...p.m, ...p.e] };
   }
   // Отметки пунктов программы: множество «дата|slot» из журнала wt_log (поле p).
@@ -193,7 +205,7 @@
         const ok = done.has(key + "|" + x.slot), stt = ok ? "done" : past ? "missed" : "ahead";
         r[stt]++; if (ok) r.min += x.min;
         const t = r.byType[x.ty] = r.byType[x.ty] || { done: 0, missed: 0, ahead: 0 }; t[stt]++;
-        row[x.slot[0]].push({ x, stt });
+        row[x.part].push({ x, stt });
       }
       r.days.push(row);
     }
@@ -217,12 +229,13 @@
     for (let i = 0; i < 7; i++) {
       const d = new Date(sunday.getTime() + i * DAY), s = state(d);
       if (!s || s.before) continue;
-      const p = day(d.getDay(), s.week, s.stage);
+      const p = day(d.getDay(), s.week);
       for (const x of [...p.m, ...p.e]) if (x.k !== "warmup") c[x.k] = (c[x.k] || 0) + 1;
     }
     return c;
   }
 
-  window.PROG = { weeksOf, DEFAULT_WEEKS, ls, ymd, tmOf, DEFAULT_TM, plan, doneSet, summary, DAY, parse, state, day, href, weightFor, weekCounts, WEEKS, STAGES, TYPES, EX, DAYEX,
+  window.PROG = { weeksOf, DEFAULT_WEEKS, ls, ymd, tmOf, DEFAULT_TM, plan, doneSet, summary, DAY, parse, state, day, href, weightFor, weekCounts, WEEKS, TYPES, EX, DAYEX,
+                  KINDS, template, saveTemplate, defaultDay, isCustom, allEx, PCT,
                   active: () => !!(ls.get("wt_prog", null) || {}).start };
 })();
