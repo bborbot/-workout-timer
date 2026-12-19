@@ -164,3 +164,7 @@ input[type=date] { font-size:17px; padding:6px; }
 html[lang="ru"] .l-en { display:none; } html:not([lang="ru"]) .l-ru { display:none; }
 .langbtn { position:fixed; top:calc(8px + env(safe-area-inset-top)); right:10px; z-index:50; padding:6px 12px; font-size:16px; font-weight:700;
   border:2px solid var(--line); border-radius:10px; background:var(--card); color:var(--fg); }
+
+.wrow { display:flex; align-items:center; gap:6px; margin:4px 0; } .wrow span { flex:1; font-size:17px; }
+.wrow button, #addbtn { padding:6px 12px; font-size:17px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--fg); }
+.wrow button:disabled { opacity:.35; } #addw { font-size:17px; padding:6px; border-radius:8px; margin-right:6px; }

@@ -50,15 +50,22 @@
   const DAYEX = { 2: ["deadlift", "ohp", "pullup"], 4: ["legpress", "hipthrust", "legcurl", "calf", "forearm"], 6: ["bench", "row", "hack"] };
   const PCT = [null, [0.5], [0.7], [0.35], [1, 0.9, 0.8], [0.35]];   // по неделям; суббота марафонской — 70 %
 
+  const DEFAULT_WEEKS = [1, 2, 3, 4, 5];
+  function weeksOf(st) {
+    const w = st && Array.isArray(st.weeks) ? st.weeks.filter((x) => Number.isInteger(x) && x >= 1 && x <= 5) : [];
+    return w.length ? w : DEFAULT_WEEKS.slice();
+  }
   function state(date) {
     const st = ls.get("wt_prog", null);
     if (!st || !st.start) return null;
     const days = Math.round((noon(date) - parse(st.start)) / DAY);
     if (days < 0) return { before: true, start: st.start, days };
-    const wi = Math.floor(days / 7), cycle = Math.floor(wi / 5) + 1, week = wi % 5 + 1;
+    // Недели цикла настраиваются (оператор 19.12.2026): wt_prog.weeks — виды недель по порядку (1–5, повторы можно).
+    const weeks = weeksOf(st), len = weeks.length;
+    const wi = Math.floor(days / 7), cycle = Math.floor(wi / len) + 1, pos = wi % len + 1, week = weeks[pos - 1];
     // Оператор 19.12.2026: с первого дня полная программа (утро и вечер), этапы не применяются —
     // что не сделано, видно по отметкам. Ветки stage 1–2 в day() оставлены на случай возврата.
-    return { start: st.start, wi, cycle, week, stage: 3, dow: date.getDay() };
+    return { start: st.start, wi, cycle, week, pos, len, weeks, stage: 3, dow: date.getDay() };
   }
 
   const it = (k, ty, title, tm, note, extra) => Object.assign({ k, ty, title, tm, min: tm ? tm[2] : 0, note: note || "" }, extra || {});
@@ -216,6 +223,6 @@
     return c;
   }
 
-  window.PROG = { ls, ymd, tmOf, DEFAULT_TM, plan, doneSet, summary, DAY, parse, state, day, href, weightFor, weekCounts, WEEKS, STAGES, TYPES, EX, DAYEX,
+  window.PROG = { weeksOf, DEFAULT_WEEKS, ls, ymd, tmOf, DEFAULT_TM, plan, doneSet, summary, DAY, parse, state, day, href, weightFor, weekCounts, WEEKS, STAGES, TYPES, EX, DAYEX,
                   active: () => !!(ls.get("wt_prog", null) || {}).start };
 })();

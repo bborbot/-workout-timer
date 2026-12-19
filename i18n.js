@@ -148,7 +148,13 @@
     "All workouts explained": "Что значит каждая тренировка", "Full description and the author’s preferences →": "Полное описание и предпочтения автора →",
     "Open the timer": "Открыть таймер", "Music": "Музыка",
     // ---------- составные (L с подстановкой) ----------
-    "{a} · today": "{a} · сегодня", "Cycle {c} · week {w} of 5: {n}": "Цикл {c} · неделя {w} из 5: {n}",
+    "{a} · today": "{a} · сегодня", "Cycle {c} · week {w} of {t}: {n}": "Цикл {c} · неделя {w} из {t}: {n}",
+    "Weeks of the cycle": "Недели цикла", "+ Add a week": "+ Добавить неделю", "Default: 5 weeks": "По умолчанию: 5 недель",
+    "The cycle repeats in this order. Any week type can be used several times. Changing the list shifts where you are in the cycle.":
+      "Цикл повторяется в этом порядке. Любой вид недели можно ставить несколько раз. Изменение списка сдвигает текущее место в цикле.",
+    "Return the default cycle of 5 weeks?": "Вернуть цикл по умолчанию из 5 недель?", "up": "выше", "down": "ниже", "remove": "убрать",
+    "A cycle of weeks starting on Sunday {d}. By default 5 weeks: Marathon → Strength → Speed → Back-off → Light, then again; you can change the weeks in the program settings. Mornings and evenings from the first day; every item is marked ✓ done or ✗ missed.":
+      "Цикл недель с воскресенья {d}. По умолчанию 5 недель: Марафон → Сила → Скорость → Back-off → Лёгкая, потом снова; недели можно поменять в настройках программы. Утро и вечер с первого дня; каждый пункт отмечается ✓ сделано или ✗ пропущено.",
     "Cycle {c} · week {w}: {n}": "Цикл {c} · неделя {w}: {n}", "Cycle {c}": "Цикл {c}",
     "The program starts on {d}.": "Программа начинается {d}.", "{n} min": "{n} мин", "work {w} s · rest {r} s": "работа {w} с · отдых {r} с",
     "{d} done · {m} missed": "сделано {d} · пропущено {m}", " · {a} ahead": " · впереди {a}", " · {p} % of the past days": " · {p} % прошедших дней",

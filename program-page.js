@@ -45,7 +45,7 @@ function renderDay() {
     $("wkinfo").innerHTML = `<p class="note">${esc(L("The program starts on {d}.", { d: st ? st.start.split("-").reverse().join(".") : "" }))}</p>`; $("plan").innerHTML = ""; return;
   }
   const W = P.WEEKS[p.st.week - 1];
-  $("wkinfo").innerHTML = `<div class="tday"><b>${L("Cycle {c} · week {w} of 5: {n}", { c: p.st.cycle, w: p.st.week, n: L(W.n) })}</b><p class="note">${esc(L(W.d))}</p></div>`;
+  $("wkinfo").innerHTML = `<div class="tday"><b>${L("Cycle {c} · week {w} of {t}: {n}", { c: p.st.cycle, w: p.st.pos, t: p.st.len, n: L(W.n) })}</b><p class="note">${esc(L(W.d))}</p></div>`;
   const done = P.doneSet(), past = key < P.ymd(new Date());
   const stt = (x) => done.has(key + "|" + x.slot) ? "done" : past ? "missed" : "ahead";
   const part = (name, xs) => `<h2>${L(name)}</h2>` + xs.map((x) => item(x, key, stt(x), isToday)).join("");
@@ -71,13 +71,13 @@ function renderSummary() {
   const stW = P.state(dates[6]);
   let cyc = "";
   if (stW && !stW.before) {
-    const c0 = P.parse(stW.start); c0.setDate(c0.getDate() + (stW.cycle - 1) * 35);
-    const weeks = [0, 1, 2, 3, 4].map((i) => { const ws = new Date(c0); ws.setDate(c0.getDate() + 7 * i); return P.summary(span(ws, 7)); });
+    const c0 = P.parse(stW.start); c0.setDate(c0.getDate() + (stW.cycle - 1) * 7 * stW.len);
+    const weeks = stW.weeks.map((_, i) => { const ws = new Date(c0); ws.setDate(c0.getDate() + 7 * i); return P.summary(span(ws, 7)); });
     const all = weeks.reduce((a, w) => ({ done: a.done + w.done, missed: a.missed + w.missed, ahead: a.ahead + w.ahead, min: a.min + w.min }), { done: 0, missed: 0, ahead: 0, min: 0 });
     const ct = {};
     for (const w of weeks) for (const [k, v] of Object.entries(w.byType)) { const t = ct[k] = ct[k] || { done: 0, all: 0 }; t.done += v.done; t.all += v.done + v.missed + v.ahead; }
     cyc = `<h3>${L("Cycle {c}", { c: stW.cycle })}</h3><table class="ctab">` + weeks.map((w, i) =>
-      `<tr><td>${i + 1}. ${L(P.WEEKS[i].n)}</td><td>${w.done} ✓</td><td>${w.missed} ✗</td><td>${w.ahead ? L("{n} ahead", { n: w.ahead }) : ""}</td></tr>`).join("") +
+      `<tr><td>${i + 1}. ${L(P.WEEKS[stW.weeks[i] - 1].n)}</td><td>${w.done} ✓</td><td>${w.missed} ✗</td><td>${w.ahead ? L("{n} ahead", { n: w.ahead }) : ""}</td></tr>`).join("") +
       `</table><p class="sum">${L("Cycle: {d} done · {m} missed", { d: all.done, m: all.missed })}${all.ahead ? L(" · {a} ahead", { a: all.ahead }) : ""}${L(" · {h} h", { h: Math.round(all.min / 60) })}</p>
       <div class="chips">${Object.entries(ct).map(([k, v]) => `<span class="sc" style="border-color:${P.TYPES[k].c}">${L("{a}: {d} of {n}", { a: L(P.TYPES[k].n), d: v.done, n: v.all })}</span>`).join("")}</div>`;
   }
@@ -88,11 +88,37 @@ function renderSummary() {
   $("wnext").addEventListener("click", () => { wshift++; renderSummary(); });
 }
 
+// Недели цикла: список с ↑ ↓ ✕, добавить вид недели, вернуть 5 недель по умолчанию.
+function renderWeeks() {
+  const cur = P.ls.get("wt_prog", null) || {}, ws = P.weeksOf(cur);
+  $("weeks").innerHTML = ws.map((t, i) => `<div class="wrow"><span>${i + 1}. <b>${L(P.WEEKS[t - 1].n)}</b></span>
+    <button data-w="up" data-i="${i}" ${i ? "" : "disabled"} aria-label="up">↑</button><button data-w="down" data-i="${i}" ${i < ws.length - 1 ? "" : "disabled"} aria-label="down">↓</button>
+    <button data-w="del" data-i="${i}" ${ws.length > 1 ? "" : "disabled"} aria-label="remove">✕</button></div>`).join("");
+  $("addw").innerHTML = P.WEEKS.map((w, i) => `<option value="${i + 1}">${L(w.n)}</option>`).join("");
+}
+function saveWeeks(ws) {
+  const cur = P.ls.get("wt_prog", null) || {};
+  cur.weeks = ws; P.ls.set("wt_prog", cur); render();
+}
+$("weeks").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-w]"); if (!b) return;
+  const ws = P.weeksOf(P.ls.get("wt_prog", null)), i = Number(b.dataset.i);
+  if (b.dataset.w === "up" && i > 0) [ws[i - 1], ws[i]] = [ws[i], ws[i - 1]];
+  if (b.dataset.w === "down" && i < ws.length - 1) [ws[i + 1], ws[i]] = [ws[i], ws[i + 1]];
+  if (b.dataset.w === "del" && ws.length > 1) ws.splice(i, 1);
+  saveWeeks(ws);
+});
+$("addbtn").addEventListener("click", () => { const ws = P.weeksOf(P.ls.get("wt_prog", null)); ws.push(Number($("addw").value)); saveWeeks(ws); });
+$("wdefault").addEventListener("click", () => {
+  if (confirm(L("Return the default cycle of 5 weeks?"))) saveWeeks(P.DEFAULT_WEEKS.slice());
+});
+
 function render() {
+  renderWeeks();
   $("start").value = (P.ls.get("wt_prog", null) || {}).start || DEFAULT_START;
   if (!P.active()) {
-    $("setup").innerHTML = `<div class="tday"><p>${L("A 5-week cycle starting on Sunday {d}: Marathon → Strength → Speed → Back-off → Light, then again. Mornings and evenings from the first day; every item is marked ✓ done or ✗ missed.", { d: DEFAULT_START.split("-").reverse().join(".") })}</p><button class="big" id="go">${L("Start the program")}</button></div>`;
-    $("go").addEventListener("click", () => { P.ls.set("wt_prog", { start: $("start").value || DEFAULT_START }); render(); });
+    $("setup").innerHTML = `<div class="tday"><p>${L("A cycle of weeks starting on Sunday {d}. By default 5 weeks: Marathon → Strength → Speed → Back-off → Light, then again; you can change the weeks in the program settings. Mornings and evenings from the first day; every item is marked ✓ done or ✗ missed.", { d: DEFAULT_START.split("-").reverse().join(".") })}</p><button class="big" id="go">${L("Start the program")}</button></div>`;
+    $("go").addEventListener("click", () => { P.ls.set("wt_prog", Object.assign(P.ls.get("wt_prog", null) || {}, { start: $("start").value || DEFAULT_START })); render(); });
     $("wkinfo").innerHTML = ""; $("plan").innerHTML = ""; $("summary").innerHTML = ""; return;
   }
   $("setup").innerHTML = "";

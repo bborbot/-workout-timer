@@ -18,6 +18,11 @@ if you did it but forgot to mark it, open that day and tap “Mark as done”.</
 <details class="intro"><summary>Program settings</summary>
 <p>Cycle start (a Sunday): <input type="date" id="start"></p>
 <button class="sub" id="save">Save start date</button>
+<h3>Weeks of the cycle</h3>
+<p class="note">The cycle repeats in this order. Any week type can be used several times. Changing the list shifts where you are in the cycle.</p>
+<div id="weeks"></div>
+<div class="row"><select id="addw"></select><button id="addbtn">+ Add a week</button></div>
+<button class="sub" id="wdefault">Default: 5 weeks</button>
 <button class="sub" id="reset">Reset all timers to default numbers</button>
 <button class="sub" id="stop">Stop the program</button>
 </details>

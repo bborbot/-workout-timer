@@ -40,7 +40,7 @@ function renderProgToday(box) {
     return `<a class="chip${done ? " done" : ""}" style="background:${PR.TYPES[x.ty].c}" href="program.html">${done ? "✓ " : ""}${L(x.title)}</a>`; };
   const line = (n, xs) => xs.length ? `<div class="tslot"><span class="tsn">${L(n)}</span><span class="chips">${xs.map(chip).join("")}</span></div>` : "";
   box.innerHTML = `<div class="tday"><div class="thead"><b>${L("Today · {d}", { d: L(DAYS[now.getDay()]) })}</b><a href="program.html">${L("📋 program")}</a></div>
-    <div class="tmr">${L("Cycle {c} · week {w}: {n}", { c: st.cycle, w: st.week, n: L(PR.WEEKS[st.week - 1].n) })}</div>${line("Morning", p.m)}${line("Evening", p.e)}</div>`;
+    <div class="tmr">${L("Cycle {c} · week {w}: {n}", { c: st.cycle, w: st.pos, n: L(PR.WEEKS[st.week - 1].n) })}</div>${line("Morning", p.m)}${line("Evening", p.e)}</div>`;
 }
 function renderToday() {
   const box = document.getElementById("today"), s = sched(), di = (new Date().getDay() + 6) % 7;
