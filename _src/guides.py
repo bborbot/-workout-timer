@@ -70,7 +70,7 @@ This is well above the WHO minimum — build up to it gradually over weeks. Log 
 ("Author's preference — the week", """3 strength sessions a week, on Tuesday, Thursday and Saturday, each for different muscle groups:
 - Tuesday: *deadlift*, *overhead press*, *pull-ups*
 - Thursday: legs in machines (*leg press*, *hip thrust*, *leg curl*), *calf raises*, forearms and fingers
-- Saturday: *bench press*, *seated row*, *hack squat*"""),
+- Saturday: *bench press*, *row to the waist*, *hack squat*"""),
 ("Author's preference — technical max", """All weights are counted from the **technical max**: not the heaviest weight you can lift once, but the heaviest you can lift with clean technique a few times."""),
 ("Author's preference — the 5-week cycle", """1. **Marathon** — 5 sets at 50%. Saturday is the long day: 5 exercises × 5 sets at 70%.
 2. **Strength** — 3 sets at 70%.

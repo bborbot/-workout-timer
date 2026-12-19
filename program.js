@@ -39,10 +39,13 @@
     deadlift: { n: "Deadlift", eq: "barbell" }, ohp: { n: "Overhead press", eq: "barbell" }, pullup: { n: "Pull-up", eq: "body + weight" },
     legpress: { n: "Leg press", eq: "machine" }, hipthrust: { n: "Hip thrust", eq: "machine" }, legcurl: { n: "Leg curl", eq: "machine" },
     calf: { n: "Calf raise on a step", eq: "body / dumbbell" }, forearm: { n: "Forearms & fingers", eq: "dumbbells" },
-    bench: { n: "Bench press", eq: "barbell" }, row: { n: "Seated row", eq: "machine" }, hack: { n: "Hack squat", eq: "machine" },
+    bench: { n: "Bench press", eq: "barbell" }, row: { n: "Row to the waist", eq: "barbell / machine" }, hack: { n: "Hack squat", eq: "machine" },
     kettlebell: { n: "Kettlebell (circuits)", eq: "kettlebell" }, dumbbell: { n: "Dumbbells (circuits)", eq: "dumbbells" },
     band: { n: "Band (circuits)", eq: "band" },
   };
+  // Технический максимум по умолчанию (оператор 19.12.2026), пока не введён свой. Шаг веса 2,5 кг.
+  const DEFAULT_TM = { bench: 90, row: 90, deadlift: 100, ohp: 50, hack: 100, dumbbell: 8, kettlebell: 16 };
+  const tmOf = (id) => { const w = ls.get("wt_weights", {})[id]; return w && w.tm ? w.tm : DEFAULT_TM[id] || null; };
   const DAYEX = { 2: ["deadlift", "ohp", "pullup"], 4: ["legpress", "hipthrust", "legcurl", "calf", "forearm"], 6: ["bench", "row", "hack"] };
   const PCT = [null, [0.5], [0.7], [0.35], [1, 0.9, 0.8], [0.35]];   // по неделям; суббота марафонской — 70 %
 
@@ -164,9 +167,9 @@
   }
   // Вес на сегодня из технического максимума, округлённый до 2,5 кг.
   function weightFor(exId, pct) {
-    const w = ls.get("wt_weights", {})[exId];
-    if (!w || !w.tm) return null;
-    return pct.map((p) => Math.round(w.tm * p / 2.5) * 2.5);
+    const tm = tmOf(exId);
+    if (!tm) return null;
+    return pct.map((p) => Math.round(tm * p / 2.5) * 2.5);
   }
   // Сколько раз каждый ключ стоит в программе на неделе (без разминки) — для плана на главной.
   function weekCounts(sunday) {
@@ -180,6 +183,6 @@
     return c;
   }
 
-  window.PROG = { ls, ymd, parse, state, day, href, weightFor, weekCounts, WEEKS, STAGES, TYPES, EX, DAYEX,
+  window.PROG = { ls, ymd, tmOf, DEFAULT_TM, parse, state, day, href, weightFor, weekCounts, WEEKS, STAGES, TYPES, EX, DAYEX,
                   active: () => !!(ls.get("wt_prog", null) || {}).start };
 })();

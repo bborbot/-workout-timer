@@ -13,8 +13,8 @@ function render() {
     const r = w[id] || {}, last = (r.log || []).slice(-3).reverse();
     const hist = last.length ? last.map((x) => `${x.d.slice(8)}.${x.d.slice(5, 7)}: <b>${x.kg} kg</b>`).join(" · ") : "no entries yet";
     return `<div class="slot" data-id="${id}"><h3>${esc(e.n)} <small class="note">${esc(e.eq)}</small></h3>
-      <div class="row"><span class="lbl">Tech max</span><input class="kg tm" type="number" inputmode="decimal" step="0.5" value="${r.tm != null ? r.tm : ""}"><span class="note">kg</span></div>
-      <div class="row"><span class="lbl">Today</span><input class="kg today" type="number" inputmode="decimal" step="0.5" placeholder="kg"><button class="add">Log</button></div>
+      <div class="row"><span class="lbl">Tech max</span><input class="kg tm" type="number" inputmode="decimal" step="2.5" value="${P.tmOf(id) || ""}"><span class="note">kg</span></div>
+      <div class="row"><span class="lbl">Today</span><input class="kg today" type="number" inputmode="decimal" step="2.5" placeholder="kg"><button class="add">Log</button></div>
       <p class="note">${hist}</p></div>`;
   }).join("");
 }
