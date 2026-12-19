@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weights</title>
+<link rel="stylesheet" href="style.css">
+</head><body><main>
+<a class="back" href="program.html">← my program</a>
+<h1>Weights</h1>
+<p class="note"><b>Technical max</b> — the heaviest weight you can lift with clean technique a few times.
+The program counts today’s weights from it. <b>Log</b> — the weight you actually worked with today.
+Barbell weights include the bar.</p>
+<div class="row"><span class="lbl">Bar</span><input class="kg" id="bar" type="number" inputmode="decimal" step="0.5"><span class="note">kg</span></div>
+<div id="list"></div>
+<h2>Backup</h2>
+<p class="note">Everything (marks, weights, program, schedule) lives on this phone only. Save a copy to Files now and then:
+if the app is removed, it can be restored.</p>
+<button class="sub" id="export">Save a copy</button>
+<label class="sub">Restore from a copy<input type="file" id="import" accept=".json,application/json" hidden></label>
+<a class="big" href="program.html">Done</a>
+</main>
+<script src="program.js"></script>
+<script src="weights.js"></script>
+</body></html>

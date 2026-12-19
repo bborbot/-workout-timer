@@ -91,6 +91,7 @@ INDEX = """<!doctype html>
 </head><body><main>
 <h1>Workouts</h1>
 <div id="today"></div>
+<a class="sub guide short" href="program.html">📋 My program · 🏋 weights</a>
 <a class="sub guide short" href="guides.html">📖 What each workout means</a>
 <details class="intro"><summary>How recommendations, plan and marks work</summary>
 <p>Recommended per week for a healthy adult (based on WHO guidance: 150–300 min of moderate
@@ -116,6 +117,7 @@ In each workout, tap “Save music for offline use” once.</p>
 <p class="note"><a href="credits.html">Music and licenses</a></p>
 </main>
 <script>window.HOME = {home};</script>
+<script src="program.js"></script>
 <script src="home.js"></script>
 </body></html>
 """

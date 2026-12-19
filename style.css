@@ -129,3 +129,20 @@ a.sub.guide.short { padding:9px; font-size:15px; margin:0 0 10px; }
 
 .tday.tmini a.mk { display:inline-block; margin-top:4px; white-space:nowrap; }
 .menu .card a.howto { flex:none; white-space:nowrap; font-size:15px; margin-left:auto; }
+
+/* программа и веса (19.12.2026) */
+.pitem { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-bottom:10px; }
+.pitem.done { border:2px solid var(--rest); }
+.phead { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.phead b { font-size:19px; } .pmin { margin-left:auto; color:var(--muted); font-size:15px; }
+.ptype { border:0; border-radius:8px; padding:4px 9px; color:#fff; font-size:14px; font-weight:700; }
+.ptm { color:var(--muted); font-size:14px; margin-top:4px; }
+.pnote { font-size:16px; margin:6px 0; }
+.ptyd { font-size:15px; background:var(--bg); border-radius:10px; padding:8px 10px; margin:6px 0; }
+.pbtn { display:block; text-align:center; text-decoration:none; width:100%; padding:10px; margin-top:6px; font-size:17px; font-weight:700;
+  border:0; border-radius:10px; background:var(--accent); color:#fff; }
+.pitem.done .pbtn { background:var(--rest); }
+.exl { margin:4px 0; padding-left:20px; font-size:16px; } .exl small { color:var(--muted); }
+.big-note { font-size:16px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 12px; }
+input.kg { width:90px; font-size:18px; padding:6px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); }
+input[type=date] { font-size:17px; padding:6px; }

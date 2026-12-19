@@ -16,13 +16,14 @@ const EXAMPLE = {
 const load = () => { try { return JSON.parse(localStorage.getItem("wt_sched") || "{}"); } catch (e) { return {}; } };
 const save = (v) => { try { localStorage.setItem("wt_sched", JSON.stringify(v)); } catch (e) {} };
 const today = (new Date().getDay() + 6) % 7;
+const ORDER = [6, 0, 1, 2, 3, 4, 5];   // показ с воскресенья (оператор 19.12.2026), хранение по-прежнему Пн = 0
 let day = today;
 
 function render() {
   const s = load();
   const tabs = document.getElementById("days"); tabs.innerHTML = "";
-  DAYS.forEach((n, i) => {
-    const b = document.createElement("button"), cnt = SLOTS.reduce((a, [k]) => a + ((s[i] || {})[k] || []).length, 0);
+  ORDER.forEach((i) => {
+    const n = DAYS[i], b = document.createElement("button"), cnt = SLOTS.reduce((a, [k]) => a + ((s[i] || {})[k] || []).length, 0);
     b.className = "dtab" + (i === day ? " on" : "") + (i === today ? " today" : "");
     b.innerHTML = `${n}${cnt ? `<small>${cnt}</small>` : ""}`;
     b.addEventListener("click", () => { day = i; render(); });

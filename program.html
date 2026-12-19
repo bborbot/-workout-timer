@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My program</title>
+<link rel="stylesheet" href="style.css">
+</head><body><main>
+<a class="back" href="index.html">← all workouts</a>
+<h1>My program</h1>
+<div id="setup"></div>
+<div class="wkbar"><button id="prev" aria-label="previous day">‹</button><h2 id="dname"></h2><button id="next" aria-label="next day">›</button></div>
+<div id="wkinfo"></div>
+<div id="plan"></div>
+<p class="note">Tap a coloured type label to see what it means and the tempo. “Start” opens the timer with the numbers of this item;
+the workout is marked when played. Items without a timer: tap “Done”.</p>
+<a class="sub" href="weights.html">🏋 Weights and technical max</a>
+<details class="intro"><summary>Program settings</summary>
+<p>Cycle start (a Sunday): <input type="date" id="start"></p>
+<button class="sub" id="save">Save start date</button>
+<button class="sub" id="hold">Repeat the current stage one more cycle</button>
+<button class="sub" id="unhold">Undo one repeat</button>
+<button class="sub" id="reset">Reset all timers to default numbers</button>
+<button class="sub" id="stop">Stop the program</button>
+</details>
+<a class="big" href="index.html">Done</a>
+</main>
+<script src="program.js"></script>
+<script src="program-page.js"></script>
+</body></html>

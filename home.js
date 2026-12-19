@@ -1,7 +1,8 @@
 // Главная: рекомендации, свой план на неделю, отметки (с минутами) и итог прошлой недели.
 // Всё хранится только в этом телефоне (localStorage): wt_log — отметки, wt_plan — план, wt_seen — какой итог уже показан.
 "use strict";
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];   // неделя с воскресенья (оператор 19.12.2026)
+const SDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];  // расписание wt_sched хранится с понедельника = 0
 const H = window.HOME;   // {order:[key...], apps:{key:{name, color, min, goal}}}
 let weekShift = 0;
 
@@ -20,7 +21,9 @@ function schedCounts() {
   for (const d of Object.values(s)) for (const [sk] of SLOTS) for (const k of (d[sk] || [])) { if (k !== "warmup") c[k]++; any = true; }   // разминка — перед каждой, не цель
   return any ? c : null;
 }
+const PR = window.PROG && window.PROG.active() ? window.PROG : null;   // программа (program.js), если запущена
 function plan() {
+  if (PR) { const c = PR.weekCounts(weekStart(0)), out = {}; for (const k of H.order) out[k] = c[k] || 0; return out; }
   const sc = schedCounts();
   if (sc) return sc;
   const p = store.get("wt_plan", {}), out = {};
@@ -29,10 +32,21 @@ function plan() {
 }
 
 // «Today» и «Tomorrow» из расписания; ✓ — если за сегодня есть отметка этой тренировки (по одной на пункт).
+function renderProgToday(box) {
+  const now = new Date(), st = PR.state(now);
+  if (!st || st.before) { box.innerHTML = `<div class="tday tmini"><div><b>My program</b> · starts ${st ? st.start : ""}</div><a class="mk" href="program.html">open</a></div>`; return; }
+  const p = PR.day(now.getDay(), st.week, st.stage), left = readLog().filter((x) => x.d === ymd(now)).map((x) => x.t);
+  const chip = (x) => { const j = left.indexOf(x.k), done = j >= 0; if (done) left.splice(j, 1);
+    return `<a class="chip${done ? " done" : ""}" style="background:${PR.TYPES[x.ty].c}" href="program.html">${done ? "✓ " : ""}${x.title}</a>`; };
+  const line = (n, xs) => xs.length ? `<div class="tslot"><span class="tsn">${n}</span><span class="chips">${xs.map(chip).join("")}</span></div>` : "";
+  box.innerHTML = `<div class="tday"><div class="thead"><b>Today · ${DAYS[now.getDay()]}</b><a href="program.html">📋 program</a></div>
+    <div class="tmr">Cycle ${st.cycle} · week ${st.week}: ${PR.WEEKS[st.week - 1].n}</div>${line("Morning", p.m)}${line("Evening", p.e)}</div>`;
+}
 function renderToday() {
   const box = document.getElementById("today"), s = sched(), di = (new Date().getDay() + 6) % 7;
+  if (PR) { renderProgToday(box); return; }
   if (!schedCounts()) {
-    box.innerHTML = `<div class="tday tmini"><div><b>Today</b> · no schedule yet</div><a class="mk" href="schedule.html">🗓 make one</a></div>`;
+    box.innerHTML = `<div class="tday tmini"><div><b>Today</b> · no schedule yet</div><a class="mk" href="schedule.html">🗓 make one</a> · <a class="mk" href="program.html">📋 program</a></div>`;
     return;
   }
   const left = readLog().filter((x) => x.d === ymd(new Date())).map((x) => x.t);
@@ -44,15 +58,15 @@ function renderToday() {
     }).join("") + "</span></div>").join("") || '<p class="note">Rest day.</p>';
   const nd = (di + 1) % 7;
   const tmr = SLOTS.flatMap(([sk]) => (s[nd] || {})[sk] || []).map((k) => H.apps[k].short).join(", ") || "rest";
-  box.innerHTML = `<div class="tday"><div class="thead"><b>Today · ${DAYS[di]}</b><a href="schedule.html">🗓 schedule</a></div>
-    ${line(s[di] || {}, true)}<div class="tmr">Tomorrow · ${DAYS[nd]}: ${tmr}</div></div>`;
+  box.innerHTML = `<div class="tday"><div class="thead"><b>Today · ${SDAYS[di]}</b><a href="schedule.html">🗓 schedule</a></div>
+    ${line(s[di] || {}, true)}<div class="tmr">Tomorrow · ${SDAYS[nd]}: ${tmr}</div></div>`;
 }
 function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-function monday(shift) {
+function weekStart(shift) {   // воскресенье
   const d = new Date(); d.setHours(12, 0, 0, 0);
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 7 * shift); return d;
+  d.setDate(d.getDate() - d.getDay() + 7 * shift); return d;
 }
-function weekDates(shift) { const m = monday(shift); return [...Array(7)].map((_, i) => { const d = new Date(m); d.setDate(m.getDate() + i); return d; }); }
+function weekDates(shift) { const m = weekStart(shift); return [...Array(7)].map((_, i) => { const d = new Date(m); d.setDate(m.getDate() + i); return d; }); }
 const f = (d) => d.getDate() + "." + String(d.getMonth() + 1).padStart(2, "0");
 const mins = (xs) => xs.reduce((a, x) => a + (x.m || 0), 0);
 
@@ -71,8 +85,8 @@ function render() {
     const card = document.querySelector(`.card[data-key="${k}"]`), s = st.per[k];
     card.querySelector(".n").textContent = s.plan ? `${s.n} / ${s.plan}` : String(s.n);
     card.classList.toggle("ok", s.plan > 0 && s.n >= s.plan);
-    const fromSched = !!schedCounts();
-    card.querySelector(".pv").textContent = (s.plan ? `${s.plan}× a week` : "no goal") + (fromSched ? " · from schedule" : "");
+    const fromSched = !!(PR || schedCounts());
+    card.querySelector(".pv").textContent = (s.plan ? `${s.plan}× a week` : "no goal") + (PR ? " · from program" : fromSched ? " · from schedule" : "");
     card.querySelectorAll(".pm").forEach((b) => { b.hidden = fromSched; });
     card.querySelector(".pmin").textContent = s.m ? ` · ${s.m} min this week` : "";
   }
@@ -103,7 +117,7 @@ function render() {
 
 // Итог прошлой недели: показывается сам при первом открытии на новой неделе, до нажатия «OK».
 function report() {
-  const box = document.getElementById("report"), cur = ymd(monday(0));
+  const box = document.getElementById("report"), cur = ymd(weekStart(0));
   if (store.get("wt_seen", "") === cur) { box.innerHTML = ""; return; }
   const st = weekStats(-1), d = weekDates(-1);
   if (!st.inWeek.length && !readLog().length) { store.set("wt_seen", cur); return; }   // первый запуск — нечего показывать

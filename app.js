@@ -5,7 +5,7 @@
 
 const TYPE = document.body.dataset.type;
 const PRESETS = {
-  warmup:   { name: "Warm-up",      work: 40,  rest: 10, total: 7 },
+  warmup:   { name: "Warm-up",      work: 60,  rest: 20, total: 8 },
   jumps:    { name: "Power",        work: 30,  rest: 30, total: 15 },
   speed:    { name: "Speed & Reaction", work: 10, rest: 50, total: 15 },
   bag:      { name: "Endurance",    work: 40,  rest: 20, total: 20 },
@@ -30,6 +30,19 @@ let session = null;   // текущий прогон для отметки: {id,
 let settings = Object.assign({}, PRESETS[TYPE], store.get("wt_" + TYPE, {}));
 // Работа делится на части (оператор 05.12.2026): parts — длины частей в секундах, Work = их сумма.
 if (!Array.isArray(settings.parts) || !settings.parts.length) settings.parts = [settings.work];
+// Открыт из программы (program.js): ?w=работа&r=отдых&t=минуты&n=что делать — числа пункта программы.
+const Q = new URLSearchParams(location.search);
+if (Q.has("w")) {
+  const w = Number(Q.get("w")), r = Number(Q.get("r")), t = Number(Q.get("t"));
+  if (w >= 5 && w <= 600) settings.parts = [w];
+  if (r >= 5 && r <= 600) settings.rest = r;
+  if (t >= 1 && t <= 60) settings.total = t;
+}
+if (Q.get("n")) {
+  const p = document.createElement("p"); p.className = "pnote big-note"; p.textContent = Q.get("n");
+  $("title").after(p);
+  const b = document.querySelector("a.back"); b.href = "program.html"; b.textContent = "← my program";
+}
 const MAX_PARTS = 6;
 let schedule = [];         // [{kind:'lead'|'work'|'rest', t0, t1, round}]
 let audioUrl = null;
