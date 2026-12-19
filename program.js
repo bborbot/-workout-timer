@@ -41,10 +41,11 @@
     calf: { n: "Calf raise on a step", eq: "body / dumbbell" }, forearm: { n: "Forearms & fingers", eq: "dumbbells" },
     bench: { n: "Bench press", eq: "barbell" }, row: { n: "Row to the waist", eq: "barbell / machine" }, hack: { n: "Hack squat", eq: "machine" },
     kettlebell: { n: "Kettlebell (circuits)", eq: "kettlebell" }, dumbbell: { n: "Dumbbells (circuits)", eq: "dumbbells" },
-    band: { n: "Band (circuits)", eq: "band" },
+    band: { n: "Band (circuits)", eq: "band: no number, by thickness" },
   };
   // Технический максимум по умолчанию (оператор 19.12.2026), пока не введён свой. Шаг веса 2,5 кг.
-  const DEFAULT_TM = { bench: 90, row: 90, deadlift: 100, ohp: 50, hack: 100, dumbbell: 8, kettlebell: 16 };
+  const DEFAULT_TM = { bench: 90, row: 90, deadlift: 100, ohp: 50, hack: 100, dumbbell: 8, kettlebell: 16,
+                       legpress: 200, hipthrust: 200, legcurl: 50, calf: 20, forearm: 6 };
   const tmOf = (id) => { const w = ls.get("wt_weights", {})[id]; return w && w.tm ? w.tm : DEFAULT_TM[id] || null; };
   const DAYEX = { 2: ["deadlift", "ohp", "pullup"], 4: ["legpress", "hipthrust", "legcurl", "calf", "forearm"], 6: ["bench", "row", "hack"] };
   const PCT = [null, [0.5], [0.7], [0.35], [1, 0.9, 0.8], [0.35]];   // по неделям; суббота марафонской — 70 %
