@@ -146,3 +146,16 @@ a.sub.guide.short { padding:9px; font-size:15px; margin:0 0 10px; }
 .big-note { font-size:16px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 12px; }
 input.kg { width:90px; font-size:18px; padding:6px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); }
 input[type=date] { font-size:17px; padding:6px; }
+
+/* отметки пунктов и итоги (19.12.2026) */
+.pitem.missed { border:2px solid var(--work); }
+.pst { display:inline-block; font-weight:700; font-size:15px; margin-top:4px; }
+.pst.ok { color:var(--rest); } .pst.no { color:var(--work); }
+.pbtn.ghost { background:var(--bg); color:var(--fg); border:1px solid var(--line); font-weight:600; font-size:15px; }
+.srow { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:6px 10px; margin-bottom:6px; }
+.srow small { display:inline-block; width:64px; color:var(--muted); font-size:13px; }
+.sc { display:inline-block; font-size:14px; border:2px solid var(--line); border-radius:8px; padding:2px 6px; margin:2px 3px 2px 0; }
+.sc.done { border-color:var(--rest); color:var(--rest); font-weight:700; }
+.sc.missed { border-color:var(--work); color:var(--work); font-weight:700; }
+.sc.ahead { color:var(--muted); }
+.ctab { width:100%; border-collapse:collapse; font-size:16px; } .ctab td { padding:4px 6px; border-bottom:1px solid var(--line); }

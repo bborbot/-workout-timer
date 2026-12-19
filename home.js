@@ -35,8 +35,8 @@ function plan() {
 function renderProgToday(box) {
   const now = new Date(), st = PR.state(now);
   if (!st || st.before) { box.innerHTML = `<div class="tday tmini"><div><b>My program</b> · starts ${st ? st.start : ""}</div><a class="mk" href="program.html">open</a></div>`; return; }
-  const p = PR.day(now.getDay(), st.week, st.stage), left = readLog().filter((x) => x.d === ymd(now)).map((x) => x.t);
-  const chip = (x) => { const j = left.indexOf(x.k), done = j >= 0; if (done) left.splice(j, 1);
+  const p = PR.plan(now), ds = PR.doneSet();
+  const chip = (x) => { const done = ds.has(ymd(now) + "|" + x.slot);
     return `<a class="chip${done ? " done" : ""}" style="background:${PR.TYPES[x.ty].c}" href="program.html">${done ? "✓ " : ""}${x.title}</a>`; };
   const line = (n, xs) => xs.length ? `<div class="tslot"><span class="tsn">${n}</span><span class="chips">${xs.map(chip).join("")}</span></div>` : "";
   box.innerHTML = `<div class="tday"><div class="thead"><b>Today · ${DAYS[now.getDay()]}</b><a href="program.html">📋 program</a></div>

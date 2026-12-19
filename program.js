@@ -56,8 +56,9 @@
     const days = Math.round((noon(date) - parse(st.start)) / DAY);
     if (days < 0) return { before: true, start: st.start, days };
     const wi = Math.floor(days / 7), cycle = Math.floor(wi / 5) + 1, week = wi % 5 + 1;
-    const stage = Math.max(1, Math.min(3, cycle - (st.hold || 0)));
-    return { start: st.start, hold: st.hold || 0, wi, cycle, week, stage, dow: date.getDay() };
+    // Оператор 19.12.2026: с первого дня полная программа (утро и вечер), этапы не применяются —
+    // что не сделано, видно по отметкам. Ветки stage 1–2 в day() оставлены на случай возврата.
+    return { start: st.start, wi, cycle, week, stage: 3, dow: date.getDay() };
   }
 
   const it = (k, ty, title, tm, note, extra) => Object.assign({ k, ty, title, tm, min: tm ? tm[2] : 0, note: note || "" }, extra || {});
@@ -161,10 +162,40 @@
     ][W];
   }
 
-  // Ссылка на таймер с числами пункта.
+  // План на дату: пункты с местом в дне (slot: m0, m1 … e0 …) — по нему ставится отметка.
+  function plan(date) {
+    const st = state(date);
+    if (!st || st.before) return null;
+    const p = day(date.getDay(), st.week, st.stage);
+    p.m.forEach((x, i) => { x.slot = "m" + i; }); p.e.forEach((x, i) => { x.slot = "e" + i; });
+    return { st, m: p.m, e: p.e, all: [...p.m, ...p.e] };
+  }
+  // Отметки пунктов программы: множество «дата|slot» из журнала wt_log (поле p).
+  function doneSet() {
+    const s = new Set();
+    for (const x of ls.get("wt_log", [])) if (x.p) s.add(x.d + "|" + x.p);
+    return s;
+  }
+  // Итог по датам: сколько пунктов сделано, пропущено (день прошёл), впереди; по типам нагрузки.
+  function summary(dates) {
+    const done = doneSet(), today = ymd(new Date()), r = { done: 0, missed: 0, ahead: 0, min: 0, byType: {}, days: [] };
+    for (const d of dates) {
+      const p = plan(d); if (!p) continue;
+      const key = ymd(d), past = key < today, row = { d, key, m: [], e: [] };
+      for (const x of p.all) {
+        const ok = done.has(key + "|" + x.slot), stt = ok ? "done" : past ? "missed" : "ahead";
+        r[stt]++; if (ok) r.min += x.min;
+        const t = r.byType[x.ty] = r.byType[x.ty] || { done: 0, missed: 0, ahead: 0 }; t[stt]++;
+        row[x.slot[0]].push({ x, stt });
+      }
+      r.days.push(row);
+    }
+    return r;
+  }
+  // Ссылка на таймер с числами пункта; p — место пункта в дне, по нему таймер ставит отметку.
   function href(x) {
     if (!x.tm) return null;
-    return `${x.k}.html?w=${x.tm[0]}&r=${x.tm[1]}&t=${x.tm[2]}&n=${encodeURIComponent(x.title + " · " + TYPES[x.ty].n + ". " + x.note)}`;
+    return `${x.k}.html?w=${x.tm[0]}&r=${x.tm[1]}&t=${x.tm[2]}&p=${x.slot || ""}&n=${encodeURIComponent(x.title + " · " + TYPES[x.ty].n + ". " + x.note)}`;
   }
   // Вес на сегодня из технического максимума, округлённый до 2,5 кг.
   function weightFor(exId, pct) {
@@ -184,6 +215,6 @@
     return c;
   }
 
-  window.PROG = { ls, ymd, tmOf, DEFAULT_TM, parse, state, day, href, weightFor, weekCounts, WEEKS, STAGES, TYPES, EX, DAYEX,
+  window.PROG = { ls, ymd, tmOf, DEFAULT_TM, plan, doneSet, summary, DAY, parse, state, day, href, weightFor, weekCounts, WEEKS, STAGES, TYPES, EX, DAYEX,
                   active: () => !!(ls.get("wt_prog", null) || {}).start };
 })();

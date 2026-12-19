@@ -293,6 +293,7 @@ function logSession(final) {
   try {
     const log = JSON.parse(localStorage.getItem("wt_log") || "[]");
     const i = log.findIndex((x) => x.id === session.id), e = { d: session.d, t: TYPE, m, id: session.id };
+    if (Q.get("p")) e.p = Q.get("p");   // пункт программы (program.js) — для отметки ✓ / ✗ по пунктам
     if (i >= 0) log[i] = e; else log.push(e);
     localStorage.setItem("wt_log", JSON.stringify(log));
   } catch (e) {}
