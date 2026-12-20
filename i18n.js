@@ -47,7 +47,7 @@
     "🏋 Weights and technical max": "🏋 Веса и технический максимум", "Program settings": "Настройки программы",
     "Cycle start (a Sunday):": "Начало цикла (воскресенье):", "Save start date": "Сохранить дату начала",
     "Reset all timers to default numbers": "Вернуть всем таймерам числа по умолчанию", "Stop the program": "Остановить программу",
-    "Start the program": "Начать программу", "Start": "Старт", "Over my own audio": "Поверх своего звука",
+    "Start the program": "Начать программу", "Start": "Старт", "Over my own audio": "Поверх своего звука", "Voice: prepare, start, stop, finish": "Голос: приготовиться, старт, стоп, финиш",
     "Signals only, no music: your music, podcast or lesson keeps playing. Start it first, then Start here.": "Только сигналы, без музыки: ваша музыка, подкаст или урок продолжают играть. Сначала включите их, потом Старт здесь.", "Done without the timer": "Сделано без таймера",
     "Remove the mark": "Снять отметку", "Mark as done": "Отметить сделанным", "Mark done": "Сделано", "✓ done": "✓ сделано", "✗ missed": "✗ пропущено",
     "Before the start of the program.": "До начала программы.", "Minutes:": "Минуты:",

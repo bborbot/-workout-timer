@@ -49,6 +49,25 @@ let audioUrl = null;
 // «Поверх своей музыки» (20.12.2026): дорожка без музыки, только сигналы; звук страницы помечается
 // как ambient (Safari 16.4+), чтобы не останавливать YouTube Music и другие плееры.
 let over = store.get("wt_over", false);
+// Голос (20.12.2026): «приготовиться» перед работой, «старт» / «стоп» на сменах, «финиш» после последней работы.
+let voice = store.get("wt_voice", true);
+const voiceClips = {};
+async function loadVoice() {
+  const lang = document.documentElement.lang === "ru" ? "ru" : "en";
+  if (!voiceClips[lang]) {
+    const v = {};
+    for (const k of ["prepare", "start", "stop", "finish"]) v[k] = await decode({ file: "voice/" + lang + "/" + k + ".wav" });
+    voiceClips[lang] = v;
+  }
+  return voiceClips[lang];
+}
+function mixClip(pcm, at, clip) {
+  const i0 = Math.max(0, Math.round(at * SR));
+  for (let i = 0; i < clip.length && i0 + i < pcm.length; i++) {
+    const v = pcm[i0 + i] / 32767 * MUSIC_UNDER_BEEP + 0.9 * clip[i];
+    pcm[i0 + i] = Math.max(-1, Math.min(1, v)) * 32767;
+  }
+}
 
 // ---------- настройки ----------
 function fmt(sec) {
@@ -200,6 +219,8 @@ async function render(progress) {
   const work = playlist(my.work.length ? my.work : lib[TYPE]), rest = playlist(my.rest.length ? my.rest : lib.relax);
   const fadeN = Math.round(FADE * SR);
   const changes = [];                          // моменты смен и что начинается
+  let lastWork = -1;                           // после последней работы при голосе отсчёт не нужен: уже прозвучал «финиш»
+  schedule.forEach((s, i) => { if (s.kind === "work") lastWork = i; });
   for (const seg of schedule) {
     const i0 = Math.round(seg.t0 * SR), i1 = Math.round(seg.t1 * SR);
     const chunk = over ? new Float32Array(i1 - i0) : await take(seg.kind === "work" ? work : rest, i1 - i0);
@@ -208,7 +229,7 @@ async function render(progress) {
     const segStart = seg.t0;
     // отсчёт перед концом сегмента: 3-2-1, затем длинный сигнал на смене
     const lastCut = seg.cuts && seg.cuts.length ? seg.cuts[seg.cuts.length - 1] - segStart : 0;
-    for (const b of [3, 2, 1]) {
+    for (const b of (voice && schedule.indexOf(seg) > lastWork) ? [] : [3, 2, 1]) {
       const at = seg.t1 - b - segStart;
       if (at > 0.2 && at > lastCut + 0.3) { duck(chunk, at - 0.05, 0.3); tone(chunk, at, 0.15, 1000, 0.55); }
     }
@@ -223,8 +244,21 @@ async function render(progress) {
   }
   // длинный сигнал в начале каждого сегмента (работа — выше, отдых — ниже) и в конце
   const sig = new Float32Array(Math.round(0.6 * SR));
-  for (const seg of changes) addSignal(pcm, seg.t0, seg.kind === "work" ? 1500 : 700, sig.length);
-  addSignal(pcm, total - 0.7, 700, sig.length);
+  if (voice) {
+    // голос вместо длинных сигналов; отсчёт 3-2-1 остаётся
+    const v = await loadVoice(), works = changes.filter((s) => s.kind === "work"), last = works[works.length - 1];
+    for (const s of works) {
+      const prev = schedule[schedule.indexOf(s) - 1];
+      const at = s.t0 - 3 - v.prepare.length / SR - 0.3;
+      if (prev && at >= prev.t0 + 0.8) mixClip(pcm, at, v.prepare);
+      mixClip(pcm, s.t0, v.start);
+      const end = s === last ? v.finish : v.stop;
+      mixClip(pcm, Math.min(s.t1, total - end.length / SR - 0.02), end);
+    }
+  } else {
+    for (const seg of changes) addSignal(pcm, seg.t0, seg.kind === "work" ? 1500 : 700, sig.length);
+    addSignal(pcm, total - 0.7, 700, sig.length);
+  }
   return wav(pcm);
 }
 function addSignal(pcm, at, freq, n) {
@@ -287,6 +321,8 @@ async function start() {
 }
 $("start").addEventListener("click", start);
 $("over").checked = over;
+$("voice").checked = voice;
+$("voice").addEventListener("change", (e) => { voice = e.target.checked; store.set("wt_voice", voice); invalidate(); });
 $("over").addEventListener("change", (e) => { over = e.target.checked; store.set("wt_over", over); invalidate(); });
 // Отметка тренировки для главной (home.js читает тот же ключ wt_log): одна запись на прогон, минуты по факту.
 function today() {
