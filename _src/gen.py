@@ -63,6 +63,8 @@ PAGE = """<!doctype html>
 <div class="row"><span class="lbl">Rest</span><button data-step="rest" data-dir="-1">−</button><span class="val" id="rest"></span><button data-step="rest" data-dir="1">+</button></div>
 <div class="row"><span class="lbl">Total</span><button data-step="total" data-dir="-1">−</button><span class="val" id="total"></span><button data-step="total" data-dir="1">+</button></div>
 <div id="rounds"></div>
+<label class="overchk"><input type="checkbox" id="over"> Over my own audio</label>
+<p class="note">Signals only, no music: your music, podcast or lesson keeps playing. Start it first, then Start here.</p>
 <button class="big" id="start">Start</button>
 <div id="phase"></div><div id="clock"></div><div id="left"></div>
 <a class="sub" id="save" hidden>Save workout to Files</a>

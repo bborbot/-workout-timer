@@ -46,6 +46,9 @@ if (Q.get("n")) {
 const MAX_PARTS = 6;
 let schedule = [];         // [{kind:'lead'|'work'|'rest', t0, t1, round}]
 let audioUrl = null;
+// «Поверх своей музыки» (20.12.2026): дорожка без музыки, только сигналы; звук страницы помечается
+// как ambient (Safari 16.4+), чтобы не останавливать YouTube Music и другие плееры.
+let over = store.get("wt_over", false);
 
 // ---------- настройки ----------
 function fmt(sec) {
@@ -199,7 +202,7 @@ async function render(progress) {
   const changes = [];                          // моменты смен и что начинается
   for (const seg of schedule) {
     const i0 = Math.round(seg.t0 * SR), i1 = Math.round(seg.t1 * SR);
-    const chunk = await take(seg.kind === "work" ? work : rest, i1 - i0);
+    const chunk = over ? new Float32Array(i1 - i0) : await take(seg.kind === "work" ? work : rest, i1 - i0);
     const len = chunk.length;
     for (let i = 0; i < Math.min(fadeN, len); i++) { chunk[i] *= i / fadeN; chunk[len - 1 - i] *= i / fadeN; }
     const segStart = seg.t0;
@@ -266,7 +269,8 @@ async function start() {
     a.href = audioUrl;
     a.download = `${PRESETS[TYPE].name} ${fmt(settings.work)}-${fmt(settings.rest)} ${settings.total}min.wav`.replace(/:/g, ".");
     a.hidden = false;
-    if ("mediaSession" in navigator) {
+    if ("audioSession" in navigator) { try { navigator.audioSession.type = over ? "ambient" : "playback"; } catch (e) {} }
+    if (!over && "mediaSession" in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: `${PRESETS[TYPE].name}: ${fmt(settings.work)} / ${fmt(settings.rest)}`,
         artist: `${settings.total} min`,
@@ -282,6 +286,8 @@ async function start() {
   }
 }
 $("start").addEventListener("click", start);
+$("over").checked = over;
+$("over").addEventListener("change", (e) => { over = e.target.checked; store.set("wt_over", over); invalidate(); });
 // Отметка тренировки для главной (home.js читает тот же ключ wt_log): одна запись на прогон, минуты по факту.
 function today() {
   const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
