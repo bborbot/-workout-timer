@@ -22,26 +22,48 @@ const MET_TYPE = { warmup: 3.5, endurance: 5, strength: 4.5, power: 6, speed: 5,
 const MET_KIND = { walk: 3.5, pool: 5.5 };
 const metOf = (x) => (x.kind === "pool" && x.ty === "recovery" ? 4.5 : MET_KIND[x.kind] || MET_TYPE[x.ty] || 3.5);
 
+// Силовые: зал и круговые с весами при любом типе недели (в «Марафон» зал записан как выносливость) + тип сила/взрыв.
+const isStr = (x) => x.kind === "strength" || x.kind === "circuit" || x.ty === "strength" || x.ty === "power";
 const MODES = [
   { id: "walk", n: "Walking only", pick: (x) => x.kind === "walk", def: [{ met: 3.5, min: 300 }] },
-  { id: "strength", n: "Strength only", pick: (x) => x.ty === "strength" || x.ty === "power", def: [{ met: 4.5, min: 120 }], hold: true },
+  { id: "strength", n: "Strength only", pick: (x) => isStr(x), def: [{ met: 4.5, min: 120 }], hold: true },
   { id: "stretch", n: "Stretching only", pick: (x) => x.ty === "mobility", def: [{ met: 2.5, min: 60 }] },
   { id: "full", n: "Full program", pick: () => true, def: [{ met: 4.5, min: 300 }] },
 ];
 
-// Минуты в неделю по режиму — средняя по неделям цикла программы.
+// Минуты в неделю по режиму — по выполненному (оператор 26.12.2026): отметки ✓ программы и записи «+» без программы
+// за последние 4 недели (не раньше начала программы). Меньше 7 дней отметок — по плану программы (средняя по неделям цикла).
+const KEYTY = { warmup: "warmup", bag: "endurance", strength: "strength", jumps: "power", speed: "speed", animal: "coord", stretch: "mobility" };
 function weekly() {
-  const weeks = P.weeksOf(P.ls.get("wt_prog", null)), out = {};
+  const out = {};
   for (const m of MODES) out[m.id] = { ex: [], min: 0, hold: !!m.hold };
+  const add = (x, min, k) => { for (const m of MODES) if (m.pick(x) && min > 0) {
+    out[m.id].ex.push({ met: metOf(x), min: min / k }); out[m.id].min += min / k;
+    if (m.id === "full" && isStr(x)) out.full.hold = true;
+  } };
+  const today = P.noon(new Date()), st = P.ls.get("wt_prog", null);
+  let from = new Date(today.getTime() - 27 * DAY);
+  if (st && st.start && P.parse(st.start) > from) from = P.parse(st.start);
+  const n = Math.round((today - from) / DAY) + 1;
+  if (n >= 7) {
+    const dates = []; for (let i = 0; i < n; i++) dates.push(new Date(from.getTime() + i * DAY));
+    const log = P.ls.get("wt_log", []), k0 = P.ymd(from), k1 = P.ymd(today), got = {};
+    for (const l of log) if (l.p && l.m > 0) got[l.d + "|" + l.p] = (got[l.d + "|" + l.p] || 0) + l.m;
+    for (const row of P.summary(dates).days) for (const part of ["m", "e"]) for (const { x, stt } of row[part])
+      if (stt === "done") add(x, got[row.key + "|" + x.slot] || x.min, n / 7);
+    for (const l of log) if (!l.p && l.m > 0 && l.d >= k0 && l.d <= k1) add({ ty: KEYTY[l.t] || "endurance", kind: "" }, l.m, n / 7);
+    for (const m of MODES) Object.assign(out[m.id], { src: "done", days: n });
+    return out;
+  }
+  const weeks = P.weeksOf(st);
   for (const W of weeks) for (let dow = 0; dow < 7; dow++) {
     const d = P.day(dow, W);
-    for (const x of [...d.m, ...d.e]) for (const m of MODES) if (m.pick(x) && x.min) {
-      out[m.id].ex.push({ met: metOf(x), min: x.min / weeks.length });
-      out[m.id].min += x.min / weeks.length;
-      if (m.id === "full" && (x.ty === "strength" || x.ty === "power")) out.full.hold = true;
-    }
+    for (const x of [...d.m, ...d.e]) add(x, x.min, weeks.length);
   }
-  for (const m of MODES) if (!out[m.id].min) { out[m.id].ex = m.def; out[m.id].min = m.def.reduce((s, e) => s + e.min, 0); out[m.id].dflt = true; }
+  for (const m of MODES) {
+    out[m.id].src = "plan";
+    if (!out[m.id].min) { out[m.id].ex = m.def; out[m.id].min = m.def.reduce((s, e) => s + e.min, 0); out[m.id].dflt = true; }
+  }
   return out;
 }
 
@@ -165,7 +187,8 @@ function render() {
   const wk = weekly();
   $("modes").innerHTML = MODES.map((m) => `<button class="chip toggle${p.mode === m.id ? " on" : ""}" data-m="${m.id}"${p.mode === m.id ? ' style="background:var(--accent)"' : ""}>${esc(L(m.n))}</button>`).join("");
   const cur = wk[p.mode] || wk.full;
-  $("modenote").textContent = L("{h} h a week", { h: f(cur.min / 60, 1) }) + (cur.dflt ? " · " + L("not in your program: a typical amount") : " · " + L("from your program"));
+  $("modenote").textContent = L("{h} h a week", { h: f(cur.min / 60, 1) }) + " · " + (cur.src === "done" ? L("done in the last {n} days (marks ✓ and +)", { n: cur.days })
+    : cur.dflt ? L("not in your program: a typical amount") : L("by the plan of your program: less than a week of marks"));
   const out = ["calib", "chart", "figs", "table", "goalline", "compare"];
   if (!w0 || !p.h || !p.age || !p.kcal) { for (const id of out) $(id).innerHTML = ""; $("chart").innerHTML = `<p class="note">${L("Fill in age, height, food per day and today’s weight.")}</p>`; return; }
 

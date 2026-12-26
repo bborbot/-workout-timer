@@ -1,6 +1,6 @@
 // Офлайн: оболочка приложения кэшируется при установке, музыка — при первом использовании
 // или по кнопке «Сохранить музыку». Новая версия — поменять VERSION.
-const VERSION = "wt-shell-v31";
+const VERSION = "wt-shell-v32";
 const MUSIC = "wt-music-v3";
 const SHELL = ["./", "index.html", "home.js", "schedule.html", "schedule.js", "i18n.js", "program.html", "program.js", "program-page.js", "weights.html", "weights.js", "forecast.html", "forecast.js", "guides.html", "home.webmanifest", "warmup.html", "speed.html", "jumps.html", "bag.html", "animal.html", "strength.html", "stretch.html", "credits.html", "warmup-guide.html", "jumps-guide.html", "speed-guide.html", "bag-guide.html", "animal-guide.html", "strength-guide.html", "stretch-guide.html",
   "app.js", "style.css", "music/library.json",
