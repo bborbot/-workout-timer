@@ -193,3 +193,26 @@ select[id^=add_] { font-size:16px; padding:6px; border-radius:8px; margin-right:
 
 .overchk{display:flex;align-items:center;gap:.6em;font-size:1.15em;margin:.8em 0 .2em}
 .overchk input{width:1.4em;height:1.4em}
+
+/* прогноз (26.12.2026) */
+.fform select { font-size:17px; padding:6px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); }
+.row .add { width:auto; padding:0 14px; font-size:16px; }
+.fchart { width:100%; height:auto; background:var(--card); border:1px solid var(--line); border-radius:14px; margin-top:12px; }
+.fchart .gl { stroke:var(--line); stroke-width:1; }
+.fchart .ax { fill:var(--muted); font-size:12px; font-family:inherit; }
+.fchart .band { fill:var(--accent); fill-opacity:.4; }
+.fchart .edge { fill:none; stroke:var(--accent); stroke-width:2; }
+.fchart .goal { stroke:var(--rest); stroke-width:2; stroke-dasharray:6 4; }
+.fchart .gt { fill:var(--rest); font-size:13px; font-weight:700; font-family:inherit; }
+.fchart .dot { fill:var(--fg); }
+.figs { display:flex; justify-content:space-between; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 6px 8px; margin-top:12px; }
+.fig { flex:1; display:flex; flex-direction:column; align-items:center; min-width:0; }
+.fig svg { width:100%; max-width:90px; height:auto; color:var(--accent); }
+.fig .torso { fill:currentColor; }
+.fig .arm { stroke:currentColor; stroke-linecap:round; fill:none; }
+.fig b { font-size:15px; } .fig small { font-size:14px; color:var(--muted); }
+.ftab { width:100%; border-collapse:collapse; font-size:16px; margin-top:12px; background:var(--card); border-radius:12px; }
+.ftab th, .ftab td { padding:6px 6px; border-top:1px solid var(--line); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ftab th:first-child, .ftab td:first-child { text-align:left; white-space:normal; }
+.ftab th { font-size:14px; color:var(--muted); border-top:0; }
+.ftab tr.on td { font-weight:700; }

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forecast</title>
+<link rel="stylesheet" href="style.css">
+</head><body><main>
+<a class="back" href="index.html">← all workouts</a>
+<h1>Forecast</h1>
+<details class="disclaimer"><summary>An estimate, not a promise.</summary>
+<p>The numbers come from standard formulas and your own weighings. Real results depend on food, sleep and health.
+Before losing a lot of weight, see a doctor and have blood tests.</p></details>
+
+<h2>About you</h2>
+<div class="fform">
+<div class="row"><span class="lbl">Sex</span><select id="sex"><option value="m">male</option><option value="f">female</option></select></div>
+<div class="row"><span class="lbl">Age</span><input class="kg" id="age" type="number" inputmode="numeric"><span class="note">years</span></div>
+<div class="row"><span class="lbl">Height</span><input class="kg" id="h" type="number" inputmode="decimal"><span class="note">cm</span></div>
+<div class="row"><span class="lbl">Waist at the navel, morning</span><input class="kg" id="waist" type="number" inputmode="decimal"><span class="note">cm</span></div>
+<div class="row"><span class="lbl">Food per day</span><input class="kg" id="kcal" type="number" inputmode="numeric" step="50"><span class="note">kcal</span></div>
+<div class="row"><span class="lbl">Goal weight</span><input class="kg" id="goal" type="number" inputmode="decimal"><span class="note">kg</span></div>
+</div>
+
+<h2>Weight</h2>
+<div class="row"><span class="lbl">Today, in the morning</span><input class="kg" id="wtoday" type="number" inputmode="decimal" step="0.1"><button class="add" id="wsave">Save</button></div>
+<p class="note" id="wlist"></p>
+
+<h2>Mode</h2>
+<div class="chips" id="modes"></div>
+<p class="note" id="modenote"></p>
+
+<div id="calib"></div>
+<div id="chart"></div>
+<div id="figs"></div>
+<div id="table"></div>
+<div id="goalline"></div>
+<div id="compare"></div>
+
+<details class="intro"><summary>How it is counted</summary>
+<p><b>Spending:</b> resting metabolism by age, height and weight (Mifflin–St Jeor) × 1.2 for everyday life, plus the workouts
+of your program by their type and minutes. Every day the difference “food minus spending” changes the weight and is split
+between fat and muscle: the less fat is left, the more muscle is lost; strength work holds the muscle.</p>
+<p><b>Corridor:</b> formulas overstate what workouts burn, and the body adapts (more appetite, less movement outside workouts).
+The lower edge counts 60 % of the workout burn, the upper edge 40 % and 300 kcal a day more food than planned; while losing weight, the metabolism slows by about 20 kcal a day per kg lost.</p>
+<p><b>Your own numbers:</b> weigh yourself in the morning at least 3–4 times a week. After 3 weeks with at least 6 weighings
+the full program is corrected by your real trend: the forecast becomes yours, not a textbook’s.</p>
+<p><b>Fat and waist:</b> fat share from the waist (relative fat mass, RFM); the waist in the forecast is counted back from the fat share.
+The figure is a scheme, not a photo.</p>
+</details>
+<a class="big" href="index.html">Done</a>
+</main>
+<script src="i18n.js"></script>
+<script src="program.js"></script>
+<script src="forecast.js"></script>
+</body></html>

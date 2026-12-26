@@ -207,6 +207,39 @@
     "Preparing… {p}%": "Готовлю… {p}%", "Saving music… {a}/{b}": "Сохраняю музыку… {a}/{b}", "my tracks: {n}": "мои треки: {n}", "Part {n}": "Часть {n}",
     "Error: {e}": "Ошибка: {e}", "Could not save tracks: {e}": "Не удалось сохранить треки: {e}",
     "Restore {n} items from {f}? Current data on this phone will be replaced.": "Восстановить {n} записей из {f}? Текущие данные в телефоне заменятся.",
+    // ---------- прогноз (26.12.2026) ----------
+    "📈 Forecast: weight and figure": "📈 Прогноз: вес и фигура", "Forecast": "Прогноз",
+    "An estimate, not a promise.": "Оценка, а не обещание.",
+    "The numbers come from standard formulas and your own weighings. Real results depend on food, sleep and health. Before losing a lot of weight, see a doctor and have blood tests.":
+      "Цифры — из общепринятых формул и ваших взвешиваний. Настоящий результат зависит от еды, сна и здоровья. Прежде чем сильно худеть, сходите к врачу и сдайте анализы.",
+    "About you": "О вас", "Sex": "Пол", "male": "мужской", "female": "женский", "Age": "Возраст", "years": "лет",
+    "Height": "Рост", "cm": "см", "Waist at the navel, morning": "Талия на уровне пупка, утром", "Food per day": "Еда в день",
+    "kcal": "ккал", "Goal weight": "Цель по весу", "Weight": "Вес", "Today, in the morning": "Сегодня утром", "Mode": "Режим",
+    "Walking only": "Только ходьба", "Strength only": "Только силовые", "Stretching only": "Только растяжка", "Full program": "Вся программа",
+    "now": "сейчас", "goal": "цель", "Weight forecast": "Прогноз веса", "fat": "жир", "waist, cm": "талия, см", "{m} mo": "{m} мес.",
+    "kg · months from today · the band is the corridor · dots are your weighings": "кг · месяцы от сегодня · полоса — коридор · точки — ваши взвешивания",
+    "No weighings yet: enter today’s weight to start.": "Взвешиваний пока нет: введите сегодняшний вес.",
+    "{h} h a week": "{h} ч в неделю", "not in your program: a typical amount": "в программе нет: взято обычное количество", "from your program": "по вашей программе",
+    "Fill in age, height, food per day and today’s weight.": "Заполните возраст, рост, еду в день и сегодняшний вес.",
+    "Corrected by your weighings: {n} days, trend {t} kg a week.": "Подстроено по вашим взвешиваниям: {n} дн., тренд {t} кг в неделю.",
+    "Your weighings correct only the full program: {n} days, trend {t} kg a week.": "Взвешивания подстраивают только всю программу: {n} дн., тренд {t} кг в неделю.",
+    "Estimate by formulas.": "Оценка по формулам.",
+    "To correct it by your weight: {n} more morning weighings.": "Чтобы подстроить по вашему весу, нужно ещё утренних взвешиваний: {n}.",
+    "To correct it by your weight: {n} more days of weighings.": "Чтобы подстроить по вашему весу, нужно ещё дней взвешиваний: {n}.",
+    "A scheme, not a photo: middle of the corridor, food {k} kcal a day.": "Схема, не фото: середина коридора, еда {k} ккал в день.",
+    "Goal {g} kg: not within 2 years at this food.": "Цель {g} кг: за 2 года при такой еде не достигается.",
+    "Goal {g} kg: from {a} months, or later than 2 years.": "Цель {g} кг: от {a} мес. или позже 2 лет.",
+    "Goal {g} kg: in {a}–{c} months.": "Цель {g} кг: через {a}–{c} мес.",
+    "All modes, kg": "Все режимы, кг", "At the same food: {k} kcal a day.": "При той же еде: {k} ккал в день.",
+    "How it is counted": "Как считается", "Spending:": "Расход:", "Corridor:": "Коридор:", "Your own numbers:": "Ваши цифры:", "Fat and waist:": "Жир и талия:",
+    "resting metabolism by age, height and weight (Mifflin–St Jeor) × 1.2 for everyday life, plus the workouts of your program by their type and minutes. Every day the difference “food minus spending” changes the weight and is split between fat and muscle: the less fat is left, the more muscle is lost; strength work holds the muscle.":
+      "обмен в покое по возрасту, росту и весу (Миффлин — Сан Жеор) × 1,2 на обычную жизнь, плюс тренировки вашей программы по их типу и минутам. Каждый день разница «еда минус расход» меняет вес и делится между жиром и мышцами: чем меньше осталось жира, тем больше теряется мышц; силовые мышцы берегут.",
+    "formulas overstate what workouts burn, and the body adapts (more appetite, less movement outside workouts). The lower edge counts 60 % of the workout burn, the upper edge 40 % and 300 kcal a day more food than planned; while losing weight, the metabolism slows by about 20 kcal a day per kg lost.":
+      "формулы завышают, сколько сжигают тренировки, а тело подстраивается (больше аппетит, меньше движения вне тренировок). Нижний край считает 60 % сжигания на тренировках, верхний — 40 % и на 300 ккал в день больше еды, чем в плане; при похудении обмен замедляется примерно на 20 ккал в день на каждый сброшенный кг.",
+    "weigh yourself in the morning at least 3–4 times a week. After 3 weeks with at least 6 weighings the full program is corrected by your real trend: the forecast becomes yours, not a textbook’s.":
+      "взвешивайтесь утром хотя бы 3–4 раза в неделю. Через 3 недели и хотя бы 6 взвешиваний вся программа подстраивается по вашему настоящему тренду: прогноз становится вашим, а не из учебника.",
+    "fat share from the waist (relative fat mass, RFM); the waist in the forecast is counted back from the fat share. The figure is a scheme, not a photo.":
+      "доля жира — по талии (относительная жировая масса, RFM); талия в прогнозе считается обратно из доли жира. Фигура — схема, а не фото.",
   };
   const norm = (s) => s.replace(/\s+/g, " ").trim();
   let lang = null;
