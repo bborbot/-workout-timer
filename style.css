@@ -17,7 +17,8 @@ h1 { font-size: 30px; margin: 4px 0 16px; }
 .row.part { margin-left:22px; padding:6px 10px; }
 .row.part button { width:46px; height:46px; }
 .row.part .val { font-size:22px; }
-#rounds { color:var(--muted); text-align:right; margin: -4px 4px 14px; font-size:15px; }
+#rounds { text-align:right; margin: -4px 4px 14px; font-size:17px; font-weight:700; }
+.pnote.period { font-weight:700; font-size:16px; }
 .big { display:block; width:100%; padding:18px; font-size:24px; font-weight:700; border:0; border-radius:16px;
   background:var(--accent); color:#fff; margin: 8px 0; text-align:center; text-decoration:none; }
 .big:disabled { opacity:.7; }

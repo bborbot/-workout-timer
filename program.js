@@ -260,6 +260,32 @@
     }
     return r;
   }
+  // Отрезки таймера «работа / отдых» на total минут (оператор 28.12.2026: перед стартом видеть, сколько подходов).
+  // Одно место для таймера (app.js строит по ним дорожку) и для программы: последняя работа может выйти короче.
+  function slots(work, rest, total) {
+    const out = [], end = total * 60;
+    let t = 0;
+    while (t < end - 0.5) {
+      const w1 = Math.min(end, t + work); out.push({ kind: "work", t0: t, t1: w1 }); t = w1;
+      if (t >= end - 0.5) break;
+      const r1 = Math.min(end, t + rest); out.push({ kind: "rest", t0: t, t1: r1 }); t = r1;
+    }
+    return out;
+  }
+  // «подходов: 12 (последний 20 с)» — последний указывается, только если он короче работы.
+  function setsText(work, rest, total) {
+    const L = window.L || ((s, v) => s);
+    const w = slots(work, rest, total).filter((z) => z.kind === "work"), z = w[w.length - 1];
+    const last = z ? Math.round(z.t1 - z.t0) : 0;
+    return L("sets: {n}", { n: w.length }) + (z && last < work - 0.5 ? L(" (last {s} s)", { s: last }) : "");
+  }
+  // Период дня: неделя цикла и лёгкий день — одной строкой для программы и таймера.
+  function periodText(date) {
+    const L = window.L || ((s, v) => s), p = plan(date);
+    if (!p) return "";
+    const W = WEEKS[p.st.week - 1];
+    return L("Cycle {c} · week {w} of {t}: {n}", { c: p.st.cycle, w: p.st.pos, t: p.st.len, n: L(W.n) }) + (p.light ? " · 🌿 " + L("Light day") : "");
+  }
   // Ссылка на таймер с числами пункта; p — место пункта в дне, по нему таймер ставит отметку.
   function href(x) {
     if (!x.tm) return null;
@@ -286,6 +312,6 @@
 
   window.PROG = { weeksOf, DEFAULT_WEEKS, ls, ymd, tmOf, DEFAULT_TM, plan, doneSet, summary, DAY, parse, state, day, href, weightFor, weekCounts, WEEKS, TYPES, EX, DAYEX,
                   KINDS, template, saveTemplate, defaultDay, isCustom, allEx, PCT,
-                  checkOf, setCheck, lightReason, topsOf, setTop, cycleAdvice, applyAdd, noon,
+                  checkOf, setCheck, lightReason, topsOf, setTop, cycleAdvice, applyAdd, noon, slots, setsText, periodText,
                   active: () => !!(ls.get("wt_prog", null) || {}).start };
 })();

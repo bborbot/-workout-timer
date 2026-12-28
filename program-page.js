@@ -42,7 +42,7 @@ function item(x, key, stt, isToday) {
   return `<div class="pitem ${stt}">
     <div class="phead"><button class="ptype" style="background:${ty.c}" data-ty="${x.ty}">${L(ty.n)}</button>
       <b>${esc(L(x.title))}</b><span class="pmin">${L("{n} min", { n: x.min })}</span></div>${mark}
-    ${x.tm ? `<div class="ptm">${L("work {w} s · rest {r} s", { w: x.tm[0], r: x.tm[1] })}</div>` : ""}
+    ${x.tm ? `<div class="ptm">${L("work {w} s · rest {r} s", { w: x.tm[0], r: x.tm[1] })} · <b>${P.setsText(x.tm[0], x.tm[1], x.tm[2])}</b> · ${L("timer {t} min", { t: x.tm[2] })}</div>` : ""}
     <div class="pnote">${esc(L(x.note))}</div>${warn}${ex}
     <div class="ptyd" hidden>${esc(L(ty.d))}</div>${btn}</div>`;
 }

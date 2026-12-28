@@ -42,6 +42,9 @@ if (Q.get("n")) {
   const p = document.createElement("p"); p.className = "pnote big-note"; p.textContent = Q.get("n");
   $("title").after(p);
   const b = document.querySelector("a.back"); b.href = "program.html"; b.textContent = L("← my program");
+  // Период (неделя цикла) — над описанием пункта, чтобы перед стартом было видно (оператор 28.12.2026).
+  const per = Q.get("p") && window.PROG.active() ? window.PROG.periodText(window.PROG.noon(new Date())) : "";
+  if (per) { const q = document.createElement("p"); q.className = "pnote period"; q.textContent = per; $("title").after(q); }
 }
 const MAX_PARTS = 6;
 let schedule = [];         // [{kind:'lead'|'work'|'rest', t0, t1, round}]
@@ -86,8 +89,7 @@ function renderSettings() {
     `<span class="val">${fmt(v)}</span><button data-part="${i}" data-dir="1">+</button></div>`).join("") : "";
   $("rest").textContent = fmt(settings.rest);
   $("total").textContent = L("{n} min", { n: settings.total });
-  const rounds = Math.floor(settings.total * 60 / (settings.work + settings.rest));
-  $("rounds").textContent = L("≈ {n} rounds", { n: rounds });
+  $("rounds").textContent = window.PROG.setsText(settings.work, settings.rest, settings.total);
   store.set("wt_" + TYPE, { work: settings.work, rest: settings.rest, total: settings.total, parts: settings.parts });
 }
 function step(key, dir) {
@@ -127,22 +129,18 @@ $("parts").addEventListener("click", (e) => {
 });
 
 // ---------- расписание ----------
+// Отрезки работа / отдых — PROG.slots (program.js), там же счёт подходов для программы (28.12.2026).
 function buildSchedule() {
   const s = [{ kind: "lead", t0: 0, t1: LEAD, round: 0 }];
-  let t = LEAD, round = 0;
-  const end = LEAD + settings.total * 60;
-  while (t < end - 0.5) {
+  let round = 0;
+  for (const z of window.PROG.slots(settings.work, settings.rest, settings.total)) {
+    const t0 = LEAD + z.t0, t1 = LEAD + z.t1;
+    if (z.kind === "rest") { s.push({ kind: "rest", t0, t1, round }); continue; }
     round++;
-    const w1 = Math.min(end, t + settings.work);
     const cuts = [];
-    let c = t;
-    for (const p of settings.parts.slice(0, -1)) { c += p; if (c < w1 - 0.5) cuts.push(c); }
-    s.push({ kind: "work", t0: t, t1: w1, round, cuts, nparts: settings.parts.length });
-    t = w1;
-    if (t >= end - 0.5) break;
-    const r1 = Math.min(end, t + settings.rest);
-    s.push({ kind: "rest", t0: t, t1: r1, round });
-    t = r1;
+    let c = t0;
+    for (const p of settings.parts.slice(0, -1)) { c += p; if (c < t1 - 0.5) cuts.push(c); }
+    s.push({ kind: "work", t0, t1, round, cuts, nparts: settings.parts.length });
   }
   return s;
 }

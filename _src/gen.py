@@ -80,7 +80,7 @@ PAGE = """<!doctype html>
 Work can be split into parts (e.g. 10 + 10 + 10 s): a short click marks each new part, the music goes on.
 Built-in music: Kevin MacLeod, <a href="credits.html">track list</a>.</p>
 <audio id="player" preload="auto"></audio>
-</main><script src="i18n.js"></script><script src="app.js"></script></body></html>
+</main><script src="i18n.js"></script><script src="program.js"></script><script src="app.js"></script></body></html>
 """
 
 INDEX = """<!doctype html>
